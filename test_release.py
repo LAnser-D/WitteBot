@@ -136,3 +136,9 @@ class Release(unittest.TestCase):
         self.assertEqual(caught.exception.delay,5)
         self.assertEqual(transport.ApiFailure(429, 'bad').delay,5)
 
+    def test_updates(self):
+        for payload in [None, {}, [False], [{'update_id':'5'}]]:
+            client = transport.Client('test', Mock(return_value={'ok':True,'result':payload}))
+            with self.assertRaises(transport.ApiFailure):
+                client.receive(0)
+

@@ -50,15 +50,24 @@ class Client:
             options = result.get('parameters')
             delay = options.get('retry_after', 5) if isinstance(options, dict) else 5
             raise ApiFailure(result.get('error_code', 502), delay)
+        if 'result' not in result:
+            raise ApiFailure(502)
         return result['result']
 
     def receive(self, offset):
-        return self.call('getUpdates', {
+        updates = self.call('getUpdates', {
             'offset': offset,
             'timeout': 18,
             'limit': 20,
             'allowed_updates': ['message'],
         })
+
+        if not isinstance(updates, list):
+            raise ApiFailure(502)
+        for item in updates:
+            if not isinstance(item, dict) or type(item.get('update_id')) is not int:
+                raise ApiFailure(502)
+        return updates
 
     def send(self, key, text, markup):
         payload = dict(chat_id=key, text=text, reply_markup=markup,
