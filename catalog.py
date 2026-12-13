@@ -75,6 +75,11 @@ def clean(raw):
         raise ValueError('Код темы — от 2 до 32 строчных латинских букв, цифр и знаков _.')
     if item['роль'] not in ROLES:
         raise ValueError('Выберите роль из списка.')
+    reserved_titles = {'Сменить роль', 'Все темы', 'Недавние', 'В избранное',
+                       'Избранное', 'Убрать из избранного', 'Полезно', 'Не помогло',
+                       'Очистить историю', 'Далее →', '← Назад', *ROLES}
+    if item['название'] in reserved_titles:
+        raise ValueError('Название совпадает с кнопкой меню.')
     link = item['источник']
     if '://' in link or link.startswith('www.'):
         url = urlsplit(link)
