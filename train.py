@@ -74,9 +74,9 @@ def examples():
     print(counts)
 
 
-def build():
+def build(destination=ROOT / 'features.csv'):
     rows = list(examples())
-    with (ROOT / 'features.csv').open('w', encoding='utf-8-sig', newline='') as f:
+    with destination.open('w', encoding='utf-8-sig', newline='') as f:
         writer = csv.writer(f)
         writer.writerow(['вопрос', 'контекст', 'метка', *COLUMNS])
         writer.writerows(rows)
@@ -138,10 +138,10 @@ def metrics(y, p):
                 rank=float(np.mean(p[1::2] > p[::2])), tn=tn, fp=fp, fn=fn, tp=tp)
 
 
-def train():
-    path = ROOT / 'features.csv'
+def train(directory=ROOT):
+    path = directory / 'features.csv'
     if not path.exists():
-        build()
+        build(path)
     data = np.loadtxt(path, delimiter=',', skiprows=1)
     groups, y, x = data[:, 1].astype(np.int64), data[:, 2], data[:, 3:]
     assert np.isfinite(x).all() and np.array_equal(groups[::2], groups[1::2])
@@ -155,12 +155,13 @@ def train():
             params = fit(x[tr], y[tr], hidden)
             cv.append(metrics(y[val], score(params, x[val])))
         params = fit(x[~test], y[~test], hidden)
-        np.savez(ROOT / f'model{number}.npz', *params)
+        np.savez(directory / f'model{number}.npz', *params)
         results.append(dict(hidden=hidden, cv=cv,
                             train=metrics(y[~test], score(params, x[~test])),
                             test=metrics(y[test], score(params, x[test]))))
-    (ROOT / 'metrics.json').write_text(json.dumps(results, indent=2), 'utf8')
+    (directory / 'metrics.json').write_text(json.dumps(results, indent=2), 'utf8')
     print(len(set(groups)), len(set(groups[test])), results)
+    return results
 
 
 if __name__ == '__main__':

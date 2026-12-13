@@ -47,7 +47,8 @@ class Demo:
         self.buttons = []
         for label, cmd in [('Получить ответ', self.submit),
                            ('Обучить модели поиска', self.retrain),
-                           ('Статистика', self.statistics)]:
+                           ('Статистика', self.statistics),
+                           ('Данные', self.dataset)]:
             button = tk.Button(actions, text=label, command=cmd, bg='#106d68',
                                fg='white', relief='flat', padx=14, pady=6,
                                font=('Segoe UI', 11))
@@ -128,6 +129,10 @@ class Demo:
             return 'Обучение завершено. Веса и показатели обновлены.'
 
         self.launch(process)
+
+    def dataset(self):
+        from data_panel import open_panel
+        open_panel(self)
 
     def statistics(self):
         db = sqlite3.connect(ROOT / 'events.sqlite')
