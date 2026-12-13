@@ -103,3 +103,8 @@ class Release(unittest.TestCase):
         with self.assertRaises(ValueError):
             catalog.clean(dict(catalog.cards()[0], название='Имя\u200bтемы'))
 
+    def test_bare_link(self):
+        for key in ['ответ', 'источник']:
+            with self.assertRaises(ValueError):
+                catalog.clean(dict(catalog.cards()[0], **{key:'Смотрите example.org'}))
+

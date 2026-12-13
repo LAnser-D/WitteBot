@@ -90,9 +90,11 @@ def clean(raw):
             raise ValueError('Для ссылки используйте HTTPS на официальном сайте МУИВ.')
         if ' ' in link:
             raise ValueError('Пробелы в ссылке недопустимы.')
+    elif re.search(r'(?:\b[\w-]+\.(?:ru|com|org|рф|me|net)\b|^mailto:|^tg:)', link, re.I):
+        raise ValueError('Укажите полную ссылку HTTPS на страницу университета.')
     elif len(link) < 10:
         raise ValueError('Укажите полное название документа или ссылку.')
-    if re.search(r'https?://|www\.', item['ответ'], re.I):
+    if re.search(r'https?://|www\.|(?<![@\w.-])[\w-]+\.(?:ru|com|org|рф|me|net)\b', item['ответ'], re.I):
         raise ValueError('Ссылку указывайте в поле источника.')
     start = parse_date(item['с'])
     end = parse_date(item['по'])
