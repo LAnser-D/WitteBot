@@ -84,3 +84,8 @@ class Release(unittest.TestCase):
             self.assertIn('двух дней', text)
             self.assertEqual(mode, 'проверка текста')
 
+    def test_external(self):
+        for text in ['Обратитесь к @admin.', 'Откройте example.org.', 'Пишите мне в t.me/test.']:
+            with patch('service.generate', return_value=text):
+                self.assertEqual(service.answer('Сдать отчёт', 'Студент')[2], 'проверка текста')
+

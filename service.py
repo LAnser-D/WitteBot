@@ -125,6 +125,13 @@ def answer(question, role, model=1, use_llm=True, db=None):
     return render(question, card, model, use_llm, db)
 
 
+def has_external_contact(text):
+    # Реквизиты и ссылки публикуются напрямую из проверенного справочника.
+    return bool(re.search(
+        r'@|(?:https?|tg|mailto|file):|(?:[\w-]+\.)+(?:ru|рф|com|org|net|me|io)\b'
+        r'|(?:\d[\s()+-]*){7}', text, re.I))
+
+
 def changes_quantities(text, fact):
     # Сверяем числа целиком, включая часы и дробные значения.
     pattern = r'\d+(?:[:.,/]\d+)*'
@@ -153,7 +160,7 @@ def render(question, card, model, use_llm, db):
             elif (draft and len(draft) < 800 and draft[-1] in '.!?'
                   and not re.search(r'https?://|www\.|пользователь|рассужд|<think>|карточк|давай разбер', draft, re.I)
                   and not changes_quantities(draft, fact)
-                  and all(mail in fact for mail in re.findall(r'[\w.+-]+@[\w.-]+', draft))):
+                  and not has_external_contact(draft)):
                 result, status = draft, 'генерация'
             else:
                 status = 'проверка текста'
