@@ -94,3 +94,8 @@ class Release(unittest.TestCase):
         self.assertFalse(service.keeps_conditions('job', 'Работать можно везде.'))
         self.assertTrue(service.keeps_conditions('submit', 'За срок двух дней в кабинете практики.'))
 
+    def test_reserved(self):
+        for name in ['студент', 'ВСЕ ТЕМЫ', 'ИзБранНое']:
+            with self.assertRaises(ValueError):
+                catalog.clean(dict(catalog.cards()[0], название=name))
+

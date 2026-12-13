@@ -78,7 +78,7 @@ def clean(raw):
     reserved_titles = {'Сменить роль', 'Все темы', 'Недавние', 'В избранное',
                        'Избранное', 'Убрать из избранного', 'Полезно', 'Не помогло',
                        'Очистить историю', 'Далее →', '← Назад', *ROLES}
-    if item['название'] in reserved_titles:
+    if item['название'].casefold() in {word.casefold() for word in reserved_titles}:
         raise ValueError('Название совпадает с кнопкой меню.')
     link = item['источник']
     if '://' in link or link.startswith('www.'):
@@ -112,8 +112,6 @@ def validate(rows):
             raise ValueError('Повторяется код '+item['код'])
         if title in titles:
             raise ValueError('Повторяется название '+item['название'])
-        if item['название'] in ROLES:
-            raise ValueError('Название совпадает с названием роли.')
         records.append(item)
         codes.add(item['код'])
         titles.add(title)
