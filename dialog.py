@@ -33,6 +33,7 @@ INSTRUCTIONS = (
     '/full — полный ответ, /source — основание\n'
     '/history — последние справки\n'
     '/saved — избранное\n'
+    '/dates — периоды действия справок\n'
     '/direct — выдача карточек, /ai — включить генерацию\n'
     '/profile — текущая роль и сеанс\n'
     '/privacy — какие данные сохраняются\n'
@@ -296,6 +297,15 @@ def route(message, sessions, db, use_llm=True):
     result = choose(current, text, db, by_code)
     if result is not None:
         return result, menu(current, available)
+    if command == '/dates':
+        from catalog import period
+        dated = [(row['название'], period(row)) for row in available if period(row)]
+        if not dated:
+            return 'Для этой роли нет справок с календарным периодом.', menu(current, available)
+        page = dated[:6]
+        body = '\n'.join(name+' — '+limit for name, limit in page)
+        options = [[name] for name, _ in page] + [[TOPICS, HOME]]
+        return 'Сейчас действуют\n' + body, buttons(options)
     if command == '/find':
         from service import tokens
         query = text.partition(' ')[2].strip().casefold()

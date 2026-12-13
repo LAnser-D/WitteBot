@@ -201,3 +201,10 @@ class Release(unittest.TestCase):
         self.assertNotIn('Магистратура', self.buttons)
         self.assertIn('Подходящих тем нет',self.ask('/find магистратура'))
 
+    def test_dates(self):
+        from datetime import date
+        with patch('catalog.active_today',return_value=date(2026,12,13)):
+            self.ask('/applicant')
+            self.assertIn('19.06.2027',self.ask('/dates'))
+            self.assertIn('Часы работы комиссии',self.buttons)
+
