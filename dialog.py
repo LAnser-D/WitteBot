@@ -58,6 +58,15 @@ class Session:
     mode: str = 'topics'
     responses: deque = field(default_factory=deque)
 
+    def refresh(self, available):
+        codes = {row['код'] for row in available}
+        self.saved[:] = [code for code in self.saved if code in codes]
+        self.recent = deque((code for code in self.recent if code in codes), maxlen=5)
+        if self.last and self.last not in codes:
+            self.last = ''
+            self.mode = 'topics'
+            self.rated = False
+
     def remember(self, topic):
         if topic in self.recent:
             self.recent.remove(topic)
@@ -255,6 +264,8 @@ def route(message, sessions, db, use_llm=True):
                 else 'Попробуйте «Как перевестись из другого вуза?»')
         return text + '\n' + hint + '\nИли выберите тему.', menu(current, cards(text))
     available = cards(current.role) if current else []
+    if current:
+        current.refresh(available)
     if command in ('/help', '/privacy'):
         return (PRIVACY if command == '/privacy' else INSTRUCTIONS), menu(current, available)
     if current and command in ('/direct', '/ai'):

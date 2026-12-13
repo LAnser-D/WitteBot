@@ -181,3 +181,10 @@ class Release(unittest.TestCase):
             dialog.route(msg,self.sessions,self.db,True)
             generator.assert_called_once()
 
+    def test_stale(self):
+        self.ask('Сдача отчёта')
+        self.ask(dialog.SAVE)
+        with patch('dialog.cards', return_value=[]):
+            self.assertIn('В избранном — 0',self.ask('/profile'))
+        self.assertFalse(self.sessions.get(7).recent)
+
