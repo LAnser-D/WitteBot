@@ -155,3 +155,11 @@ class Release(unittest.TestCase):
         self.assertEqual(poll.respond(7,items),(2,0))
         self.assertIn('Источник',client.send.call_args.args[1])
 
+    def test_blocked(self):
+        client=Mock()
+        client.send.side_effect=transport.ApiFailure(403)
+        poll=transport.Poller(client,Mock(),lambda:journal.connect(':memory:'),False)
+        msg=dict(chat={'id':7,'type':'private'},text='Студент')
+        self.assertEqual(poll.respond(7,[msg,msg]),(0,1))
+        self.assertIsNone(poll.sessions.get(7))
+

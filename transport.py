@@ -165,6 +165,11 @@ class Poller:
                     self.client.send(key, *pair)
                     sent += 1
             except ApiFailure as exc:
+                if exc.code == 403:
+                    # Пользователь прекратил диалог. Освобождаем его состояние.
+                    self.sessions.reset(key)
+                    failed += 1
+                    break
                 if exc.code == 401:
                     raise
                 failed += 1
