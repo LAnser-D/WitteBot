@@ -361,6 +361,8 @@ def open_panel(window):
     tabs.add(stats, text='  Обращения и оценки  ')
     tabs.add(review, text='  Контроль и импорт  ')
     tabs.add(lab, text='  Разбор поиска  ')
+    from model_panel import ModelPanel
+    tabs.add(ModelPanel(tabs), text='  Модели и ошибки  ')
     tabs.bind('<<NotebookTabChanged>>', lambda _: stats.refresh() if tabs.index('current') == 1 else None)
     window.protocol('WM_DELETE_WINDOW', lambda: window.destroy() if editor.discard() else None)
     return editor
