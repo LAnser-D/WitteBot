@@ -171,3 +171,13 @@ class Release(unittest.TestCase):
             p.write('ожидание')
             self.assertEqual(transport.Progress(7,Path(d)).offset,0)
 
+    def test_mode(self):
+        self.ask('/direct')
+        msg = {'chat':{'id':7, 'type':'private'},'text':'Куда сдать отчёт?'}
+        with patch('service.generate',return_value='НЕТ ДАННЫХ') as generator:
+            dialog.route(msg,self.sessions,self.db,True)
+            generator.assert_not_called()
+            self.ask('/ai')
+            dialog.route(msg,self.sessions,self.db,True)
+            generator.assert_called_once()
+

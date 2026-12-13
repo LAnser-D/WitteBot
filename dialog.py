@@ -32,6 +32,7 @@ INSTRUCTIONS = (
     '/full — полный ответ, /source — основание\n'
     '/history — последние справки\n'
     '/saved — избранное\n'
+    '/direct — выдача карточек, /ai — включить генерацию\n'
     '/profile — текущая роль и сеанс\n'
     '/privacy — какие данные сохраняются\n'
     '/forget — удалить недавние темы, /unsave — очистить избранное\n'
@@ -52,6 +53,7 @@ class Session:
     saved: list = field(default_factory=list)
     last: str = ''
     rated: bool = False
+    generate: bool = True
     page: int = 0
     mode: str = 'topics'
     responses: deque = field(default_factory=deque)
@@ -255,6 +257,11 @@ def route(message, sessions, db, use_llm=True):
     available = cards(current.role) if current else []
     if command in ('/help', '/privacy'):
         return (PRIVACY if command == '/privacy' else INSTRUCTIONS), menu(current, available)
+    if current and command in ('/direct', '/ai'):
+        current.generate = command == '/ai'
+        response = ('Ответы по карточкам с генерацией Qwen3 при доступности модели.'
+                    if current.generate and use_llm else 'Только справочные карточки без генерации.')
+        return response, menu(current, available)
     if command == '/profile':
         if not current:
             return HELP, menu(None, [])
@@ -288,7 +295,7 @@ def route(message, sessions, db, use_llm=True):
         # Прямой выбор темы всегда возвращает полный утверждённый текст.
         result, code, mode = render(text, selected, 1, False, db)
     else:
-        result, code, mode = answer(text, current.role, 1, use_llm, db)
+        result, code, mode = answer(text, current.role, 1, use_llm and current.generate, db)
     if code in by_code and mode != 'уточнение':
         current.remember(code)
     else:
