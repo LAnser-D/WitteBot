@@ -30,3 +30,8 @@ class Release(unittest.TestCase):
         self.assertIn('Студент', self.ask('/student'))
         self.assertIn('Абитуриент', self.ask('абитуриент'))
 
+    def test_profile(self):
+        self.assertIn('Студент', self.ask('/profile'))
+        self.ask('/reset')
+        self.assertIn('Выберите', self.ask('/profile'))
+

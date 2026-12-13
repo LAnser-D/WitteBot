@@ -31,6 +31,7 @@ INSTRUCTIONS = (
     '/topics — список тем\n'
     '/history — последние справки\n'
     '/saved — избранное\n'
+    '/profile — текущая роль и сеанс\n'
     '/privacy — какие данные сохраняются\n'
     '/reset — очистить сеанс и сменить роль')
 PRIVACY = (
@@ -230,6 +231,13 @@ def route(message, sessions, db, use_llm=True):
     available = cards(current.role) if current else []
     if command in ('/help', '/privacy'):
         return (PRIVACY if command == '/privacy' else INSTRUCTIONS), menu(current, available)
+    if command == '/profile':
+        if not current:
+            return HELP, menu(None, [])
+        info = (f'Аудитория — {current.role}\nТем доступно — {len(available)}\n'
+                f'В избранном — {len(current.saved)}\n'
+                'Сеанс сбрасывается через 30 минут бездействия или по /reset.')
+        return info, menu(current, available)
     if not current:
         return HELP, menu(None, [])
     if not text:
