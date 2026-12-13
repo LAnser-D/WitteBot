@@ -27,6 +27,13 @@ PAGE_SIZE = 6
 TTL = 30 * 60
 INSTRUCTIONS = (
     'Выберите тему кнопкой или напишите один вопрос.\n'
+    'Проект ВКР • Лансере Даниил Петрович • @WitteHelpDP_bot\n'
+    '/settings — настройки текущего сеанса\n'
+    '/model 1 или 2 — регрессия или сеть\n'
+    '/generation on/off — генерация, /page 2 — страница тем\n'
+    '/columns 1 или 2 — число столбцов тем\n'
+    '/track on/off — недавние темы, /feedback on/off — кнопки оценки\n'
+    '/topic submit — открыть справку по коду\n'
     '/student и /applicant — выбор роли\n'
     '/find отчёт — поиск темы по словам\n'
     '/topics — список тем\n'
@@ -56,6 +63,10 @@ class Session:
     last: str = ''
     rated: bool = False
     generate: bool = True
+    model: int = 1
+    columns: int = 2
+    track: bool = True
+    feedback: bool = True
     page: int = 0
     mode: str = 'topics'
     responses: deque = field(default_factory=deque)
@@ -72,7 +83,8 @@ class Session:
     def remember(self, topic):
         if topic in self.recent:
             self.recent.remove(topic)
-        self.recent.appendleft(topic)
+        if self.track:
+            self.recent.appendleft(topic)
         self.last = topic
         self.rated = False
         self.mode = 'answer'
@@ -141,13 +153,56 @@ def buttons(rows):
             'resize_keyboard': True, 'is_persistent': True}
 
 
+FLAGS = {'generation': 'generate', 'track': 'track', 'feedback': 'feedback'}
+
+
+def switch(name, session):
+    value = 'off' if getattr(session, FLAGS[name]) else 'on'
+    return f'/{name} {value}'
+
+
+def configure(current, command, arg, available, use_llm):
+    if command == '/page':
+        total = max(1, (len(available)+PAGE_SIZE-1)//PAGE_SIZE)
+        if not arg.isascii() or not arg.isdigit() or len(arg) > 5 or not 1 <= int(arg) <= total:
+            return f'Укажите страницу от 1 до {total}.'
+        current.mode = 'topics'
+        current.page = int(arg)-1
+        return f'Темы • страница {current.page+1} из {total}'
+    current.mode = 'settings'
+    key = command[1:]
+    if key in FLAGS:
+        if arg not in ('on', 'off'):
+            return f'Введите {command} on или {command} off.'
+        setattr(current, FLAGS[key], arg == 'on')
+        if not current.track:
+            current.recent.clear()
+    elif key in ('columns', 'model'):
+        if arg not in ('1', '2'):
+            return f'Введите {command} 1 или {command} 2.'
+        setattr(current, key, int(arg))
+    model = 'регрессия' if current.model == 1 else 'нейросеть'
+    def state(value):
+        return 'вкл.' if value else 'выкл.'
+
+    notice = '' if use_llm else '\nНа стенде генерация отключена.'
+    return (f'Настройки сеанса\nПоиск — {model}\nСтолбцы тем — {current.columns}\n'
+            f'Генерация — {state(current.generate)}\nНедавние — {state(current.track)}\n'
+            f'Кнопки оценки — {state(current.feedback)}{notice}\n'
+            'Кнопки внизу меняют настройку. При отключении истории список очищается.')
+
+
 def menu(session, available):
     if not session:
         return buttons([ROLES])
     by_code = {item['код']: item['название'] for item in available}
     rows = []
+    if session.mode == 'settings':
+        return buttons([[f'/model {3-session.model}', f'/columns {3-session.columns}'],
+                        [switch(name, session) for name in ('generation', 'track')],
+                        [switch('feedback', session)], [TOPICS, HOME]])
     if session.mode == 'answer' and session.last in by_code:
-        if not session.rated:
+        if session.feedback and not session.rated:
             rows.append([UP, DOWN])
         rows.append([REMOVE if session.last in session.saved else SAVE, TOPICS])
     elif session.mode in ('recent', 'saved'):
@@ -159,7 +214,8 @@ def menu(session, available):
         session.page = max(0, min(pages-1, session.page))
         start = session.page * PAGE_SIZE
         names = [item['название'] for item in available[start:start+PAGE_SIZE]]
-        rows.extend(names[i:i+2] for i in range(0, len(names), 2))
+        width = session.columns
+        rows.extend(names[i:i+width] for i in range(0, len(names), width))
         nav = []
         if session.page:
             nav.append(PREV)
@@ -294,6 +350,10 @@ def route(message, sessions, db, use_llm=True):
     # Приводим команды с адресом бота к одному формату.
     if text.startswith('/') and len(text.split()) == 1:
         text = command
+    if command in ('/settings', '/model', '/columns', '/generation', '/track', '/feedback', '/page'):
+        arg = ' '.join(text.split()[1:]).lower()
+        answer_text = configure(current, command, arg, available, use_llm)
+        return answer_text, menu(current, available)
     result = choose(current, text, db, by_code)
     if result is not None:
         return result, menu(current, available)
@@ -337,9 +397,9 @@ def route(message, sessions, db, use_llm=True):
     selected = next((r for r in available if r['название'].casefold() == text.casefold()), None)
     if selected:
         # Прямой выбор темы всегда возвращает полный утверждённый текст.
-        result, code, mode = render(text, selected, 1, False, db)
+        result, code, mode = render(text, selected, current.model, False, db)
     else:
-        result, code, mode = answer(text, current.role, 1, use_llm and current.generate, db)
+        result, code, mode = answer(text, current.role, current.model, use_llm and current.generate, db)
     if mode in ('резерв', 'проверка текста'):
         reason = ('Генератор недоступен.' if mode == 'резерв'
                   else 'Сформулированный ответ не прошёл проверку.')
