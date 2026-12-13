@@ -41,3 +41,11 @@ class Release(unittest.TestCase):
         self.assertIn('двух дней', self.ask('/full'))
         self.assertEqual(journal.report(self.db)['count'], 1)
 
+    def test_forget(self):
+        self.ask('Сдача отчёта')
+        self.ask(dialog.SAVE)
+        self.ask('/forget')
+        self.assertIn('Сдача отчёта', self.ask('/saved'))
+        self.ask('/unsave')
+        self.assertNotIn('Сдача отчёта', self.ask('/saved'))
+

@@ -34,6 +34,7 @@ INSTRUCTIONS = (
     '/saved — избранное\n'
     '/profile — текущая роль и сеанс\n'
     '/privacy — какие данные сохраняются\n'
+    '/forget — удалить недавние темы, /unsave — очистить избранное\n'
     '/reset — очистить сеанс и сменить роль')
 PRIVACY = (
     'В журнал входят время, роль, код темы, режим ответа и номер модели. '
@@ -189,6 +190,14 @@ def choose(session, text, db, by_code):
             return 'Здесь пока нет справок. Выберите тему.'
         title = 'Последние темы' if recent else 'Избранное'
         return title + '\n' + '\n'.join(labels)
+    if text in ('/forget', '/unsave'):
+        if text == '/forget':
+            session.recent.clear()
+            session.last = ''
+            session.mode = 'topics'
+            return 'Недавние темы очищены. Избранное сохранено.'
+        session.saved.clear()
+        return 'Избранное очищено. Недавние темы сохранены.'
     if text == CLEAR:
         session.recent.clear()
         session.saved.clear()
