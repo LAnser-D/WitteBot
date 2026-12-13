@@ -223,3 +223,7 @@ class Release(unittest.TestCase):
             self.assertIn('сверить', result)
             self.assertNotIn('09:30',result)
 
+    def test_all_pages(self):
+        import diagnose
+        self.assertIn(str(len(catalog.cards())),diagnose.check_buttons())
+

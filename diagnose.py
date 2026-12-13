@@ -83,6 +83,44 @@ def check_dialog():
     return 'Обе аудитории могут открыть справку.'
 
 
+def check_buttons():
+    from catalog import ROLES, cards
+    from dialog import Sessions, route, NEXT
+    from journal import connect
+    db = connect(':memory:')
+    total = 0
+    try:
+        for role in ROLES:
+            state = Sessions()
+            message = {'chat': {'id': 1, 'type': 'private'}, 'text': role}
+            _, page = route(message, state, db, False)
+            available = {row['название']: row for row in cards(role)}
+            visible = set()
+            while True:
+                keys = {button['text'] for row in page['keyboard'] for button in row}
+                new = keys & available.keys() - visible
+                if not new:
+                    raise RuntimeError('Пустая или зацикленная страница меню.')
+                visible.update(new)
+                if NEXT not in keys:
+                    break
+                message['text'] = NEXT
+                _, page = route(message, state, db, False)
+            if visible != set(available):
+                raise RuntimeError('Не все карточки доступны на клавиатуре.')
+            for label, card in available.items():
+                # Начинаем новый сеанс для каждой кнопки, чтобы не трогать лимит пользователя.
+                state.select(1, role)
+                message['text'] = label
+                text, _ = route(message, state, db, False)
+                if card['ответ'] not in text or card['источник'] not in text:
+                    raise RuntimeError('Кнопка не соответствует справке — '+label)
+                total += 1
+    finally:
+        db.close()
+    return f'Доступно и проверено справок — {total}.'
+
+
 def check_ollama():
     with urlopen('http://127.0.0.1:11434/api/tags', timeout=4) as response:
         result = json.load(response)
@@ -95,7 +133,7 @@ def check_ollama():
 def inspect(online=False):
     actions = [('Среда', check_environment), ('Справочник', check_catalog),
                ('Веса и метрики', check_models), ('Запись данных', check_disk),
-               ('Локальный диалог', check_dialog)]
+               ('Локальный диалог', check_dialog), ('Все страницы меню', check_buttons)]
     if online:
         actions.append(('Локальная Ollama', check_ollama))
     failed = []
