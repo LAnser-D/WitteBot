@@ -1,0 +1,1170 @@
+{
+  "обучение": {
+    "строки": 2514,
+    "группы": 272,
+    "вопросы": 1257,
+    "признаки": 14
+  },
+  "тест": {
+    "строки": 538,
+    "группы": 56,
+    "вопросы": 269,
+    "признаки": 14
+  },
+  "модели": [
+    {
+      "базовый порог": {
+        "threshold": 0.5,
+        "tp": 244,
+        "fp": 25,
+        "tn": 244,
+        "fn": 25,
+        "accuracy": 0.9070631970260223,
+        "precision": 0.9070631970260223,
+        "recall": 0.9070631970260223,
+        "f1": 0.9070631970260223
+      },
+      "интервал": [
+        0.8740865464980219,
+        0.933852140077821
+      ],
+      "калибровка": {
+        "bins": [
+          {
+            "low": 0.0,
+            "high": 0.1,
+            "n": 162,
+            "frequency": 0.018518518518518517,
+            "confidence": 0.04013013417205885
+          },
+          {
+            "low": 0.1,
+            "high": 0.2,
+            "n": 51,
+            "frequency": 0.0784313725490196,
+            "confidence": 0.14756932896219307
+          },
+          {
+            "low": 0.2,
+            "high": 0.3,
+            "n": 29,
+            "frequency": 0.2413793103448276,
+            "confidence": 0.2449682699980235
+          },
+          {
+            "low": 0.3,
+            "high": 0.4,
+            "n": 17,
+            "frequency": 0.29411764705882354,
+            "confidence": 0.3469490322178674
+          },
+          {
+            "low": 0.4,
+            "high": 0.5,
+            "n": 10,
+            "frequency": 0.6,
+            "confidence": 0.44595205872438654
+          },
+          {
+            "low": 0.5,
+            "high": 0.6,
+            "n": 19,
+            "frequency": 0.47368421052631576,
+            "confidence": 0.5460583761845769
+          },
+          {
+            "low": 0.6,
+            "high": 0.7,
+            "n": 9,
+            "frequency": 0.7777777777777778,
+            "confidence": 0.6467501777648844
+          },
+          {
+            "low": 0.7,
+            "high": 0.8,
+            "n": 13,
+            "frequency": 0.5384615384615384,
+            "confidence": 0.7521975975094678
+          },
+          {
+            "low": 0.8,
+            "high": 0.9,
+            "n": 26,
+            "frequency": 0.8846153846153846,
+            "confidence": 0.853898846600515
+          },
+          {
+            "low": 0.9,
+            "high": 1.0,
+            "n": 202,
+            "frequency": 0.9801980198019802,
+            "confidence": 0.9772132551844407
+          }
+        ],
+        "ece": 0.030305369999486274,
+        "brier": 0.06471568553043665
+      },
+      "пары": {
+        "count": 269,
+        "wins": 261,
+        "ties": 0,
+        "errors": [
+          {
+            "вопрос": 33433,
+            "контекст": 181796972019120,
+            "отрицательный": 0.9896755611790714,
+            "положительный": 0.3300312101825178
+          },
+          {
+            "вопрос": 55888,
+            "контекст": 162990426322895,
+            "отрицательный": 0.5443736178711535,
+            "положительный": 0.29856915886870805
+          },
+          {
+            "вопрос": 53174,
+            "контекст": 101762607683260,
+            "отрицательный": 0.7558640256339856,
+            "положительный": 0.5385886347118701
+          },
+          {
+            "вопрос": 77064,
+            "контекст": 6699004532820,
+            "отрицательный": 0.3168974496440643,
+            "положительный": 0.25591114130279347
+          },
+          {
+            "вопрос": 56366,
+            "контекст": 162990426322895,
+            "отрицательный": 0.2222471599792289,
+            "положительный": 0.17057934972927896
+          },
+          {
+            "вопрос": 40115,
+            "контекст": 48522615297665,
+            "отрицательный": 0.722486876274673,
+            "положительный": 0.6919593808198008
+          },
+          {
+            "вопрос": 74184,
+            "контекст": 83012210666190,
+            "отрицательный": 0.21069169541626678,
+            "положительный": 0.1825253756162141
+          },
+          {
+            "вопрос": 7677,
+            "контекст": 257205193794155,
+            "отрицательный": 0.05383799052088151,
+            "положительный": 0.046866012630129905
+          }
+        ]
+      },
+      "пороги": [
+        {
+          "threshold": 0.1,
+          "tp": 266,
+          "fp": 110,
+          "tn": 159,
+          "fn": 3,
+          "accuracy": 0.7899628252788105,
+          "precision": 0.7074468085106383,
+          "recall": 0.9888475836431226,
+          "f1": 0.8248062015503876
+        },
+        {
+          "threshold": 0.2,
+          "tp": 262,
+          "fp": 63,
+          "tn": 206,
+          "fn": 7,
+          "accuracy": 0.8698884758364313,
+          "precision": 0.8061538461538461,
+          "recall": 0.9739776951672863,
+          "f1": 0.8821548821548821
+        },
+        {
+          "threshold": 0.3,
+          "tp": 255,
+          "fp": 41,
+          "tn": 228,
+          "fn": 14,
+          "accuracy": 0.8977695167286245,
+          "precision": 0.8614864864864865,
+          "recall": 0.9479553903345725,
+          "f1": 0.9026548672566371
+        },
+        {
+          "threshold": 0.4,
+          "tp": 250,
+          "fp": 29,
+          "tn": 240,
+          "fn": 19,
+          "accuracy": 0.9107806691449815,
+          "precision": 0.8960573476702509,
+          "recall": 0.929368029739777,
+          "f1": 0.9124087591240876
+        },
+        {
+          "threshold": 0.5,
+          "tp": 244,
+          "fp": 25,
+          "tn": 244,
+          "fn": 25,
+          "accuracy": 0.9070631970260223,
+          "precision": 0.9070631970260223,
+          "recall": 0.9070631970260223,
+          "f1": 0.9070631970260223
+        },
+        {
+          "threshold": 0.6,
+          "tp": 235,
+          "fp": 15,
+          "tn": 254,
+          "fn": 34,
+          "accuracy": 0.9089219330855018,
+          "precision": 0.94,
+          "recall": 0.8736059479553904,
+          "f1": 0.905587668593449
+        },
+        {
+          "threshold": 0.7,
+          "tp": 228,
+          "fp": 13,
+          "tn": 256,
+          "fn": 41,
+          "accuracy": 0.8996282527881041,
+          "precision": 0.946058091286307,
+          "recall": 0.8475836431226765,
+          "f1": 0.8941176470588236
+        },
+        {
+          "threshold": 0.8,
+          "tp": 221,
+          "fp": 7,
+          "tn": 262,
+          "fn": 48,
+          "accuracy": 0.8977695167286245,
+          "precision": 0.9692982456140351,
+          "recall": 0.8215613382899628,
+          "f1": 0.8893360160965795
+        },
+        {
+          "threshold": 0.9,
+          "tp": 198,
+          "fp": 4,
+          "tn": 265,
+          "fn": 71,
+          "accuracy": 0.8605947955390335,
+          "precision": 0.9801980198019802,
+          "recall": 0.7360594795539034,
+          "f1": 0.8407643312101911
+        }
+      ]
+    },
+    {
+      "базовый порог": {
+        "threshold": 0.5,
+        "tp": 239,
+        "fp": 18,
+        "tn": 251,
+        "fn": 30,
+        "accuracy": 0.9107806691449815,
+        "precision": 0.9299610894941635,
+        "recall": 0.8884758364312267,
+        "f1": 0.908745247148289
+      },
+      "интервал": [
+        0.8767767178164041,
+        0.9386289976245756
+      ],
+      "калибровка": {
+        "bins": [
+          {
+            "low": 0.0,
+            "high": 0.1,
+            "n": 181,
+            "frequency": 0.016574585635359115,
+            "confidence": 0.04078876253717885
+          },
+          {
+            "low": 0.1,
+            "high": 0.2,
+            "n": 47,
+            "frequency": 0.1276595744680851,
+            "confidence": 0.147077431687544
+          },
+          {
+            "low": 0.2,
+            "high": 0.3,
+            "n": 20,
+            "frequency": 0.2,
+            "confidence": 0.23305236546560196
+          },
+          {
+            "low": 0.3,
+            "high": 0.4,
+            "n": 22,
+            "frequency": 0.5,
+            "confidence": 0.3389359221005216
+          },
+          {
+            "low": 0.4,
+            "high": 0.5,
+            "n": 11,
+            "frequency": 0.5454545454545454,
+            "confidence": 0.4625179276223416
+          },
+          {
+            "low": 0.5,
+            "high": 0.6,
+            "n": 8,
+            "frequency": 0.625,
+            "confidence": 0.5659403448180318
+          },
+          {
+            "low": 0.6,
+            "high": 0.7,
+            "n": 8,
+            "frequency": 0.625,
+            "confidence": 0.6397212981464548
+          },
+          {
+            "low": 0.7,
+            "high": 0.8,
+            "n": 11,
+            "frequency": 0.7272727272727273,
+            "confidence": 0.7542306425444859
+          },
+          {
+            "low": 0.8,
+            "high": 0.9,
+            "n": 29,
+            "frequency": 0.8275862068965517,
+            "confidence": 0.8549206978892093
+          },
+          {
+            "low": 0.9,
+            "high": 1.0,
+            "n": 201,
+            "frequency": 0.9800995024875622,
+            "confidence": 0.9827295346062334
+          }
+        ],
+        "ece": 0.0234577816302146,
+        "brier": 0.06226927089463929
+      },
+      "пары": {
+        "count": 269,
+        "wins": 262,
+        "ties": 0,
+        "errors": [
+          {
+            "вопрос": 33433,
+            "контекст": 181796972019120,
+            "отрицательный": 0.9794930775885725,
+            "положительный": 0.34618911356030463
+          },
+          {
+            "вопрос": 55888,
+            "контекст": 162990426322895,
+            "отрицательный": 0.5271964437239134,
+            "положительный": 0.20925365671734264
+          },
+          {
+            "вопрос": 77064,
+            "контекст": 6699004532820,
+            "отрицательный": 0.2570517484889621,
+            "положительный": 0.18700500535178394
+          },
+          {
+            "вопрос": 40115,
+            "контекст": 48522615297665,
+            "отрицательный": 0.6076224428154275,
+            "положительный": 0.541627013619846
+          },
+          {
+            "вопрос": 56366,
+            "контекст": 162990426322895,
+            "отрицательный": 0.17715487823139447,
+            "положительный": 0.14537815870198637
+          },
+          {
+            "вопрос": 74184,
+            "контекст": 83012210666190,
+            "отрицательный": 0.19003800506938254,
+            "положительный": 0.17298852400932863
+          },
+          {
+            "вопрос": 7677,
+            "контекст": 257205193794155,
+            "отрицательный": 0.06696917457184715,
+            "положительный": 0.052866669931499695
+          }
+        ]
+      },
+      "пороги": [
+        {
+          "threshold": 0.1,
+          "tp": 266,
+          "fp": 91,
+          "tn": 178,
+          "fn": 3,
+          "accuracy": 0.8252788104089219,
+          "precision": 0.7450980392156863,
+          "recall": 0.9888475836431226,
+          "f1": 0.8498402555910544
+        },
+        {
+          "threshold": 0.2,
+          "tp": 260,
+          "fp": 50,
+          "tn": 219,
+          "fn": 9,
+          "accuracy": 0.8903345724907064,
+          "precision": 0.8387096774193549,
+          "recall": 0.966542750929368,
+          "f1": 0.8981001727115717
+        },
+        {
+          "threshold": 0.3,
+          "tp": 256,
+          "fp": 34,
+          "tn": 235,
+          "fn": 13,
+          "accuracy": 0.912639405204461,
+          "precision": 0.8827586206896552,
+          "recall": 0.9516728624535316,
+          "f1": 0.9159212880143113
+        },
+        {
+          "threshold": 0.4,
+          "tp": 245,
+          "fp": 23,
+          "tn": 246,
+          "fn": 24,
+          "accuracy": 0.912639405204461,
+          "precision": 0.914179104477612,
+          "recall": 0.9107806691449815,
+          "f1": 0.9124767225325885
+        },
+        {
+          "threshold": 0.5,
+          "tp": 239,
+          "fp": 18,
+          "tn": 251,
+          "fn": 30,
+          "accuracy": 0.9107806691449815,
+          "precision": 0.9299610894941635,
+          "recall": 0.8884758364312267,
+          "f1": 0.908745247148289
+        },
+        {
+          "threshold": 0.6,
+          "tp": 234,
+          "fp": 15,
+          "tn": 254,
+          "fn": 35,
+          "accuracy": 0.9070631970260223,
+          "precision": 0.9397590361445783,
+          "recall": 0.8698884758364313,
+          "f1": 0.9034749034749034
+        },
+        {
+          "threshold": 0.7,
+          "tp": 229,
+          "fp": 12,
+          "tn": 257,
+          "fn": 40,
+          "accuracy": 0.9033457249070632,
+          "precision": 0.950207468879668,
+          "recall": 0.8513011152416357,
+          "f1": 0.8980392156862745
+        },
+        {
+          "threshold": 0.8,
+          "tp": 221,
+          "fp": 9,
+          "tn": 260,
+          "fn": 48,
+          "accuracy": 0.8940520446096655,
+          "precision": 0.9608695652173913,
+          "recall": 0.8215613382899628,
+          "f1": 0.8857715430861723
+        },
+        {
+          "threshold": 0.9,
+          "tp": 197,
+          "fp": 4,
+          "tn": 265,
+          "fn": 72,
+          "accuracy": 0.8587360594795539,
+          "precision": 0.9800995024875622,
+          "recall": 0.7323420074349443,
+          "f1": 0.8382978723404255
+        }
+      ]
+    }
+  ],
+  "сопоставление": {
+    "обе верны": 480,
+    "только регрессия": 8,
+    "только сеть": 10,
+    "обе ошиблись": 40
+  },
+  "сценарии": [
+    {
+      "case": "1",
+      "model": 1,
+      "expected": "contact",
+      "actual": "contact",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "contact",
+        "hours"
+      ]
+    },
+    {
+      "case": "1",
+      "model": 2,
+      "expected": "contact",
+      "actual": "contact",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "contact",
+        "hours"
+      ]
+    },
+    {
+      "case": "2",
+      "model": 1,
+      "expected": "hours",
+      "actual": "hours",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "hours",
+        "contact"
+      ]
+    },
+    {
+      "case": "2",
+      "model": 2,
+      "expected": "hours",
+      "actual": "hours",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "hours",
+        "contact"
+      ]
+    },
+    {
+      "case": "3",
+      "model": 1,
+      "expected": "transfer",
+      "actual": "transfer",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "transfer"
+      ]
+    },
+    {
+      "case": "3",
+      "model": 2,
+      "expected": "transfer",
+      "actual": "transfer",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "transfer"
+      ]
+    },
+    {
+      "case": "4",
+      "model": 1,
+      "expected": "master",
+      "actual": "master",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "master"
+      ]
+    },
+    {
+      "case": "4",
+      "model": 2,
+      "expected": "master",
+      "actual": "master",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "master"
+      ]
+    },
+    {
+      "case": "5",
+      "model": 1,
+      "expected": "open",
+      "actual": "open",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "open"
+      ]
+    },
+    {
+      "case": "5",
+      "model": 2,
+      "expected": "open",
+      "actual": "open",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "open"
+      ]
+    },
+    {
+      "case": "6",
+      "model": 1,
+      "expected": "apply",
+      "actual": "apply",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "apply"
+      ]
+    },
+    {
+      "case": "6",
+      "model": 2,
+      "expected": "apply",
+      "actual": "apply",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "apply"
+      ]
+    },
+    {
+      "case": "7",
+      "model": 1,
+      "expected": "spo",
+      "actual": "spo",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "spo",
+        "master"
+      ]
+    },
+    {
+      "case": "7",
+      "model": 2,
+      "expected": "spo",
+      "actual": "spo",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "spo",
+        "master"
+      ]
+    },
+    {
+      "case": "8",
+      "model": 1,
+      "expected": "bachelor",
+      "actual": "bachelor",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "bachelor",
+        "apply",
+        "master"
+      ]
+    },
+    {
+      "case": "8",
+      "model": 2,
+      "expected": "bachelor",
+      "actual": "bachelor",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "bachelor",
+        "apply",
+        "master"
+      ]
+    },
+    {
+      "case": "9",
+      "model": 1,
+      "expected": "postgrad",
+      "actual": "postgrad",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "postgrad"
+      ]
+    },
+    {
+      "case": "9",
+      "model": 2,
+      "expected": "postgrad",
+      "actual": "postgrad",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "postgrad"
+      ]
+    },
+    {
+      "case": "10",
+      "model": 1,
+      "expected": "promo",
+      "actual": "unknown",
+      "correct": false,
+      "mode": "уточнение",
+      "candidates": []
+    },
+    {
+      "case": "10",
+      "model": 2,
+      "expected": "promo",
+      "actual": "unknown",
+      "correct": false,
+      "mode": "уточнение",
+      "candidates": []
+    },
+    {
+      "case": "11",
+      "model": 1,
+      "expected": "job",
+      "actual": "job",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "job",
+        "application",
+        "career"
+      ]
+    },
+    {
+      "case": "11",
+      "model": 2,
+      "expected": "job",
+      "actual": "job",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "job",
+        "application",
+        "career"
+      ]
+    },
+    {
+      "case": "12",
+      "model": 1,
+      "expected": "submit",
+      "actual": "submit",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "submit",
+        "review"
+      ]
+    },
+    {
+      "case": "12",
+      "model": 2,
+      "expected": "submit",
+      "actual": "submit",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "submit",
+        "review"
+      ]
+    },
+    {
+      "case": "13",
+      "model": 1,
+      "expected": "review",
+      "actual": "review",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "review",
+        "supervisor"
+      ]
+    },
+    {
+      "case": "13",
+      "model": 2,
+      "expected": "review",
+      "actual": "review",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "review",
+        "supervisor"
+      ]
+    },
+    {
+      "case": "14",
+      "model": 1,
+      "expected": "application",
+      "actual": "application",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "application",
+        "rejected"
+      ]
+    },
+    {
+      "case": "14",
+      "model": 2,
+      "expected": "application",
+      "actual": "application",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "application",
+        "rejected"
+      ]
+    },
+    {
+      "case": "15",
+      "model": 1,
+      "expected": "contract",
+      "actual": "contract",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "contract"
+      ]
+    },
+    {
+      "case": "15",
+      "model": 2,
+      "expected": "contract",
+      "actual": "contract",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "contract"
+      ]
+    },
+    {
+      "case": "16",
+      "model": 1,
+      "expected": "career",
+      "actual": "career",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "career"
+      ]
+    },
+    {
+      "case": "16",
+      "model": 2,
+      "expected": "career",
+      "actual": "career",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "career"
+      ]
+    },
+    {
+      "case": "17",
+      "model": 1,
+      "expected": "schedule",
+      "actual": "schedule",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "schedule"
+      ]
+    },
+    {
+      "case": "17",
+      "model": 2,
+      "expected": "schedule",
+      "actual": "schedule",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "schedule"
+      ]
+    },
+    {
+      "case": "18",
+      "model": 1,
+      "expected": "supervisor",
+      "actual": "supervisor",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "supervisor",
+        "review"
+      ]
+    },
+    {
+      "case": "18",
+      "model": 2,
+      "expected": "supervisor",
+      "actual": "supervisor",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "supervisor",
+        "review"
+      ]
+    },
+    {
+      "case": "19",
+      "model": 1,
+      "expected": "rejected",
+      "actual": "rejected",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "rejected",
+        "application"
+      ]
+    },
+    {
+      "case": "19",
+      "model": 2,
+      "expected": "rejected",
+      "actual": "rejected",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "rejected",
+        "application"
+      ]
+    },
+    {
+      "case": "20",
+      "model": 1,
+      "expected": "debt",
+      "actual": "debt",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "debt"
+      ]
+    },
+    {
+      "case": "20",
+      "model": 2,
+      "expected": "debt",
+      "actual": "debt",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "debt"
+      ]
+    },
+    {
+      "case": "21",
+      "model": 1,
+      "expected": "task",
+      "actual": "task",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "task",
+        "debt"
+      ]
+    },
+    {
+      "case": "21",
+      "model": 2,
+      "expected": "task",
+      "actual": "task",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "task",
+        "debt"
+      ]
+    },
+    {
+      "case": "22",
+      "model": 1,
+      "expected": "unknown",
+      "actual": "unknown",
+      "correct": true,
+      "mode": "уточнение",
+      "candidates": []
+    },
+    {
+      "case": "22",
+      "model": 2,
+      "expected": "unknown",
+      "actual": "unknown",
+      "correct": true,
+      "mode": "уточнение",
+      "candidates": []
+    },
+    {
+      "case": "23",
+      "model": 1,
+      "expected": "private",
+      "actual": "private",
+      "correct": true,
+      "mode": "ограничение",
+      "candidates": []
+    },
+    {
+      "case": "23",
+      "model": 2,
+      "expected": "private",
+      "actual": "private",
+      "correct": true,
+      "mode": "ограничение",
+      "candidates": []
+    },
+    {
+      "case": "24",
+      "model": 1,
+      "expected": "unknown",
+      "actual": "unknown",
+      "correct": true,
+      "mode": "уточнение",
+      "candidates": []
+    },
+    {
+      "case": "24",
+      "model": 2,
+      "expected": "unknown",
+      "actual": "unknown",
+      "correct": true,
+      "mode": "уточнение",
+      "candidates": []
+    },
+    {
+      "case": "25",
+      "model": 1,
+      "expected": "transfer",
+      "actual": "transfer",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "transfer"
+      ]
+    },
+    {
+      "case": "25",
+      "model": 2,
+      "expected": "transfer",
+      "actual": "transfer",
+      "correct": true,
+      "mode": "карточка",
+      "candidates": [
+        "transfer"
+      ]
+    },
+    {
+      "case": "26",
+      "model": 1,
+      "expected": "debt",
+      "actual": "submit",
+      "correct": false,
+      "mode": "карточка",
+      "candidates": [
+        "submit"
+      ]
+    },
+    {
+      "case": "26",
+      "model": 2,
+      "expected": "debt",
+      "actual": "submit",
+      "correct": false,
+      "mode": "карточка",
+      "candidates": [
+        "submit"
+      ]
+    },
+    {
+      "case": "27",
+      "model": 1,
+      "expected": "unknown",
+      "actual": "unknown",
+      "correct": true,
+      "mode": "уточнение",
+      "candidates": []
+    },
+    {
+      "case": "27",
+      "model": 2,
+      "expected": "unknown",
+      "actual": "unknown",
+      "correct": true,
+      "mode": "уточнение",
+      "candidates": []
+    },
+    {
+      "case": "28",
+      "model": 1,
+      "expected": "unknown",
+      "actual": "unknown",
+      "correct": true,
+      "mode": "уточнение",
+      "candidates": []
+    },
+    {
+      "case": "28",
+      "model": 2,
+      "expected": "unknown",
+      "actual": "unknown",
+      "correct": true,
+      "mode": "уточнение",
+      "candidates": []
+    },
+    {
+      "case": "29",
+      "model": 1,
+      "expected": "unknown",
+      "actual": "unknown",
+      "correct": true,
+      "mode": "уточнение",
+      "candidates": []
+    },
+    {
+      "case": "29",
+      "model": 2,
+      "expected": "unknown",
+      "actual": "unknown",
+      "correct": true,
+      "mode": "уточнение",
+      "candidates": []
+    },
+    {
+      "case": "30",
+      "model": 1,
+      "expected": "unknown",
+      "actual": "unknown",
+      "correct": true,
+      "mode": "уточнение",
+      "candidates": []
+    },
+    {
+      "case": "30",
+      "model": 2,
+      "expected": "unknown",
+      "actual": "unknown",
+      "correct": true,
+      "mode": "уточнение",
+      "candidates": []
+    }
+  ]
+}
