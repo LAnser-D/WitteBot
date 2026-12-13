@@ -219,6 +219,10 @@ class Editor(ttk.Frame):
         except ValueError as exc:
             messagebox.showerror('Проверьте карточку', str(exc), parent=self)
             return
+        if self.active and any(r['код'] == self.active and r['роль'] != row['роль']
+                               for r in self.rows):
+            messagebox.showerror('Смена роли', 'Создайте новую тему с отдельным кодом.', parent=self)
+            return
         if self.active is None:
             rows = self.rows + [row]
         else:

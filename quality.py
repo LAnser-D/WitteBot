@@ -150,6 +150,12 @@ def plan_import(path, existing, replace=False):
     if path.stat().st_size > 2_000_000:
         raise ValueError('Разделите загрузку на файлы до 2 Мбайт.')
     imported = decode(path.read_bytes())
+    before = keyed(existing)
+    for row in imported:
+        old = before.get(row['код'])
+        if old and old['роль'] != row['роль']:
+            raise ValueError('Для переноса темы в другую роль задайте новый код — '
+                             + row['код'])
     if replace:
         proposed = imported
     else:

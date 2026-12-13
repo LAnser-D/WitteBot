@@ -118,3 +118,14 @@ class Release(unittest.TestCase):
         with patch('catalog.active_today', return_value=date(2027, 6, 20)):
             self.assertNotIn('hours', {r['код'] for r in catalog.cards()})
 
+    def test_move(self):
+        import quality
+        rows = catalog.cards()
+        changed = [dict(r) for r in rows]
+        changed[0]['роль'] = 'Студент'
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d)/'cards.csv'
+            path.write_bytes(catalog.encode(changed))
+            with self.assertRaisesRegex(ValueError, 'новый код'):
+                quality.plan_import(path, rows)
+
