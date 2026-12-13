@@ -45,6 +45,18 @@ def experiment(parent, source=None, fit=False):
         return f'Данные отклонены. {err}'
 
 
+def import_model(path, number):
+    from evaluation import load_model
+    from train import score, metrics
+    params = load_model(number, path)
+    _, test = Dataset.load().split()
+    with np.errstate(over='raise', invalid='raise', divide='raise'):
+        predictions = score(params, test.x)
+    if not np.isfinite(predictions).all():
+        raise ValueError('Пробный расчёт не дал конечные оценки.')
+    return params, metrics(test.y, predictions)
+
+
 def open_panel(demo):
     win = Toplevel(demo.window)
     win.title('Стенд • набор данных')
@@ -76,8 +88,38 @@ def open_panel(demo):
             demo.launch(lambda: experiment(destination, None if action == 'fetch' else source,
                                            action == 'fit'))
 
+    def weights(reset=False):
+        from tkinter import messagebox
+        from zipfile import BadZipFile
+        index = demo.model.current()
+        if reset:
+            demo.external.pop(index, None)
+            message = 'Для выбранной модели используются штатные веса.'
+        else:
+            name = filedialog.askopenfilename(parent=win, filetypes=[('Модель WitteBot', '*.npz')])
+            if not name:
+                return
+            try:
+                data = import_model(Path(name), index+1)
+            except (ValueError, OSError, EOFError, ArithmeticError, BadZipFile, TypeError):
+                messagebox.showerror('Загрузка модели', 'Проверьте формат файла и выбор '
+                                     'архитектуры в главном окне. Веса не изменены.', parent=win)
+                return
+            demo.external[index] = data
+            message = (f'Загружен файл {Path(name).name}. Задайте вопрос. '
+                       'Метрики внизу рассчитаны на тесте проекта. Для сторонних весов '
+                       'независимость этого теста не гарантируется.')
+        win.destroy()
+        demo.metrics()
+        demo.show(message)
+
     for action, label in [('check', 'Открыть и проверить CSV'),
                           ('copy', 'Сохранить копию таблицы проекта'),
                           ('fetch', 'Загрузить SberQuAD и сохранить признаки'),
                           ('fit', 'Обучить две модели по выбранному CSV')]:
         ttk.Button(frame, text=label, command=lambda item=action: run(item)).pack(fill='x', pady=3)
+
+    ttk.Separator(frame).pack(fill='x', pady=7)
+    ttk.Label(frame, text='Выбрано в главном окне — '+demo.model.get()).pack(anchor='w')
+    ttk.Button(frame, text='Загрузить веса из NPZ и проверить', command=weights).pack(fill='x', pady=3)
+    ttk.Button(frame, text='Вернуть штатные веса', command=lambda: weights(True)).pack(fill='x')

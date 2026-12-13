@@ -94,9 +94,10 @@ def normalize_query(question, role):
     return text + ' ' + ' '.join(dict.fromkeys(extras))
 
 
-def rank(question, role, model):
-    with np.load(ROOT / f'model{model}.npz', allow_pickle=False) as saved:
-        params = list(saved.values())
+def rank(question, role, model, params=None):
+    if params is None:
+        with np.load(ROOT / f'model{model}.npz', allow_pickle=False) as saved:
+            params = list(saved.values())
     result = []
     # Для общих слов «расписание» и «часы» нужна опора на предмет вопроса.
     # Явный запрос о посторонней услуге не должен вести в тематический раздел.
@@ -120,7 +121,7 @@ def rank(question, role, model):
     return sorted(result, key=lambda item: item[:2], reverse=True)
 
 
-def answer(question, role, model=1, use_llm=True, db=None):
+def answer(question, role, model=1, use_llm=True, db=None, params=None):
     # Скрытые форматирующие символы не должны разрывать проверяемые слова.
     question = unicodedata.normalize('NFKC', question)
     question = ''.join(c for c in question if unicodedata.category(c) != 'Cf')
@@ -143,7 +144,7 @@ def answer(question, role, model=1, use_llm=True, db=None):
             log_event(db, role, model, 'unknown', 'уточнение')
             return ('Актуальный график комиссии нужно сверить на сайте МУИВ.'
                     '\n\nИсточник — https://www.muiv.ru/abitur/', 'unknown', 'уточнение')
-    matches = rank(question, role, model)
+    matches = rank(question, role, model, params)
     if not matches:
         log_event(db, role, model, 'unknown', 'уточнение')
         return EMPTY, 'unknown', 'уточнение'

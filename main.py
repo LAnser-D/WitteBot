@@ -62,6 +62,7 @@ class Demo:
                              font=('Segoe UI', 11), anchor='w')
         self.info.pack(fill='x', padx=24, pady=14)
         self.busy = False
+        self.external = {}
         self.metrics()
         self.show('Не вводите личные данные. Выберите роль и задайте вопрос.')
         self.window.after(100, self.tick)
@@ -69,7 +70,11 @@ class Demo:
     def metrics(self, event=None):
         data = json.loads((ROOT / 'metrics.json').read_text('utf8'))
         row = data[self.model.current()]['test']
-        self.info.config(text=f"Поиск по фрагментам    •    Верных решений {row['accuracy']:.2%}"
+        label = 'Поиск по фрагментам'
+        if self.model.current() in self.external:
+            _, row = self.external[self.model.current()]
+            label = 'Файл NPZ • тест проекта'
+        self.info.config(text=f"{label}    •    Верных решений {row['accuracy']:.2%}"
                          f"    •    F1 {row['f1']:.3f}    •    Проверено пар {row['n']}")
 
     def show(self, text):
@@ -114,7 +119,12 @@ class Demo:
         def process():
             db = sqlite3.connect(ROOT / 'events.sqlite')
             try:
-                text, code, status = answer(*args, db=db)
+                # Отдельные эксперименты не попадают в журнал рабочих моделей.
+                external = self.external.get(args[2]-1)
+                if external:
+                    text, code, status = answer(*args, params=external[0])
+                else:
+                    text, code, status = answer(*args, db=db)
                 return 'Режим — ' + status + '\n\n' + text
             finally:
                 db.close()
@@ -126,6 +136,7 @@ class Demo:
 
         def process():
             train()
+            self.external.clear()
             return 'Обучение завершено. Веса и показатели обновлены.'
 
         self.launch(process)

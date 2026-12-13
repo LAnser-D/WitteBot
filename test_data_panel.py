@@ -32,3 +32,26 @@ class Datasets(unittest.TestCase):
             'метка'.encode(), b'wrong', 1))
         self.assertIn('отклонены', experiment(self.folder, source, True))
         self.assertFalse(list(self.folder.rglob('*.npz')))
+
+    def test_import_both_models(self):
+        from data_panel import import_model
+        import service
+        for n, correct in [(1, 488), (2, 490)]:
+            params, result = import_model(ROOT / f'model{n}.npz', n)
+            self.assertEqual(result['tp'] + result['tn'], correct)
+            text, code, _ = service.answer('Куда загрузить отчёт?', 'Студент', n,
+                                           False, params=params)
+            self.assertEqual(code, 'submit')
+
+    def test_wrong_network(self):
+        from data_panel import import_model
+        with self.assertRaises(ValueError):
+            import_model(ROOT / 'model1.npz', 2)
+
+    def test_invalid_scale(self):
+        from data_panel import import_model
+        import numpy as np
+        path = self.folder / 'invalid.npz'
+        np.savez(path, np.zeros(14), np.zeros(14), np.ones((14, 1)), np.zeros(1))
+        with self.assertRaises(ValueError):
+            import_model(path, 1)

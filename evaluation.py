@@ -139,16 +139,24 @@ def ranking(sample, probabilities):
                 ties=int(np.sum(differences == 0)), errors=wrong)
 
 
-def load_model(number):
+def load_model(number, path=None):
     if number not in (1, 2):
         raise ValueError('Неизвестный классификатор.')
     shapes = [(14,), (14,)]
     sizes = [14, 1] if number == 1 else [14, 16, 8, 1]
     for before, after in zip(sizes, sizes[1:]):
         shapes.extend([(before, after), (after,)])
-    with np.load(ROOT / f'model{number}.npz', allow_pickle=False) as file:
+    from zipfile import ZipFile
+    path = path or ROOT / f'model{number}.npz'
+    if path.stat().st_size > 1_000_000:
+        raise ValueError('Размер превышает лимит для моделей WitteBot.')
+    with ZipFile(path) as archive:
+        names = [f'arr_{i}.npy' for i in range(len(shapes))]
+        if archive.namelist() != names or any(i.file_size > 100_000 for i in archive.infolist()):
+            raise ValueError('Файл не соответствует выбранной архитектуре.')
+    with np.load(path, allow_pickle=False) as file:
         params = list(file.values())
-    if [w.shape for w in params] != shapes:
+    if any(w.dtype.kind != 'f' for w in params) or [w.shape for w in params] != shapes:
         raise ValueError('Размеры параметров не соответствуют архитектуре.')
     if not all(np.isfinite(w).all() for w in params) or (params[1] <= 0).any():
         raise ValueError('Неверные параметры нормализации или веса.')
