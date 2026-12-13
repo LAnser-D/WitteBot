@@ -168,4 +168,4 @@ def save_copy(path, rows):
         raise ValueError('Для сохранения в рабочий справочник используйте редактор.')
     data = encode(rows)
     path.write_bytes(data)
-    return len(data)
+    return len(rows)
