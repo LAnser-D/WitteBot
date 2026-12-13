@@ -1,0 +1,102 @@
+[
+  {
+    "question": "Можно ли проходить практику по месту работы?",
+    "expected": "job",
+    "actual": "job"
+  },
+  {
+    "question": "Куда загрузить отчёт по практике?",
+    "expected": "submit",
+    "actual": "submit"
+  },
+  {
+    "question": "Сколько дней проверяет руководитель отчёт?",
+    "expected": "review",
+    "actual": "review"
+  },
+  {
+    "question": "Где подать заявление на практику?",
+    "expected": "application",
+    "actual": "application"
+  },
+  {
+    "question": "Нужен ли договор на практике на кафедре?",
+    "expected": "contract",
+    "actual": "contract"
+  },
+  {
+    "question": "Где посмотреть вакансии и стажировки?",
+    "expected": "career",
+    "actual": "career"
+  },
+  {
+    "question": "Какая почта у приёмной комиссии?",
+    "expected": "contact",
+    "actual": "contact"
+  },
+  {
+    "question": "Работает ли приёмная комиссия в субботу?",
+    "expected": "hours",
+    "actual": "hours"
+  },
+  {
+    "question": "Как перевестись из другого вуза?",
+    "expected": "transfer",
+    "actual": "transfer"
+  },
+  {
+    "question": "Где посмотреть программы магистратуры?",
+    "expected": "master",
+    "actual": "master"
+  },
+  {
+    "question": "Когда день открытых дверей?",
+    "expected": "open",
+    "actual": "open"
+  },
+  {
+    "question": "Как узнать стоимость обучения?",
+    "expected": "apply",
+    "actual": "apply"
+  },
+  {
+    "question": "Мой паспорт 1234567890",
+    "expected": "private",
+    "actual": "private"
+  },
+  {
+    "question": "Какая погода в Москве?",
+    "expected": "unknown",
+    "actual": "unknown"
+  },
+  {
+    "question": "Практика",
+    "expected": "unknown",
+    "actual": "unknown"
+  },
+  {
+    "question": "Как связаться с комиссией?",
+    "expected": "contact",
+    "actual": "contact"
+  },
+  {
+    "question": "Куда сдавать документы после окончания практики?",
+    "expected": "submit",
+    "actual": "submit"
+  },
+  {
+    "question": "Когда мне ответят на отчёт?",
+    "expected": "review",
+    "actual": "review"
+  },
+  {
+    "question": "Есть ли скидки при поступлении?",
+    "expected": "apply",
+    "actual": "apply"
+  },
+  {
+    "question": "Как искать работу?",
+    "expected": "career",
+    "actual": "career"
+  }
+]

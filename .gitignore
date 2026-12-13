@@ -1,0 +1,7 @@
+raw/
+*.sqlite*
+__pycache__/
+.env
+.venv/
+*.log
+.ipynb_checkpoints/
