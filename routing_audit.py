@@ -7,9 +7,9 @@ import json
 from service import ROOT, answer
 
 
-def measure():
+def measure(filename='routing_cases.csv'):
     rows = []
-    with (ROOT / 'routing_cases.csv').open(encoding='utf8') as source:
+    with (ROOT / filename).open(encoding='utf8') as source:
         for case in csv.DictReader(source, delimiter=';'):
             outputs = [answer(case['вопрос'], case['роль'], n, False) for n in (1, 2)]
             rows.append(dict(case, прогнозы=[item[1] for item in outputs]))
@@ -27,7 +27,7 @@ def report(rows):
 
 
 if __name__ == '__main__':
-    data = measure()
+    data = measure() + measure('new_cases.csv')
     report(data)
     output = ROOT / 'exports'
     output.mkdir(exist_ok=True)
