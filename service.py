@@ -54,6 +54,10 @@ def normalize_query(question, role):
     text = re.sub(r'\s+', ' ', question.lower().replace('ё', 'е')).strip()
     if role == ROLES[0]:
         rules = [
+            (r'\b(?:срок\w* (?:уже )?(?:прош|ист[её]к|выш)|просроч|опозда\w* с (?:отчет|сдач))',
+             'пропустил просрочил задолженность пересдача'),
+            (r'\bработодател\w*|по месту (?:своей )?работы|практик\w* .{0,24}работаю',
+             'работодателя совмещать месту трудовая'),
             (r'\bне (успе[вл]\w*|смог\w*|получилось) .{0,32}(сдать|загрузить|отправить)', 'просрочил задолженность'),
             (r'\bпропущен\w* срок', 'пропустил просрочил'),
             (r'\b(?:отказали|отклонен\w*)\b', 'отклонили отказа'),
@@ -62,6 +66,9 @@ def normalize_query(question, role):
         ]
     else:
         rules = [
+            (r'\bспо\b|средн\w+ профессиональн\w*|\b9 класс', 'спо колледж девятого'),
+            (r'\bспециалитет\w*', 'специалитет специалист'),
+            (r'\bпродолжительност\w*', 'длительность'),
             (r'\bскид(?:ок|к\w*)\b', 'скидки акции'),
             (r'\bакци\w*\b', 'акции'),
             (r'\bпосле 9(?:-го)? класса\b', 'девятого класса колледж'),
@@ -82,15 +89,22 @@ def rank(question, role, model):
     with np.load(ROOT / f'model{model}.npz', allow_pickle=False) as saved:
         params = list(saved.values())
     result = []
+    # Для общих слов «расписание» и «часы» нужна опора на предмет вопроса.
+    # Явный запрос о посторонней услуге не должен вести в тематический раздел.
     # Общие слова не должны сами по себе приводить к выбору инструкции.
     question = normalize_query(question, role)
+    unrelated = r'\b(?:бассейн|плавани|библиотек|спортзал|столов|общежити|тренировк)'
+    subjects = {m[:5] for m in re.findall(unrelated, question)}
     terms = {w[:5] for w in tokens(question)} - {'практ', 'униве', 'студе', 'абиту'}
     for card in cards(role):
         if card['роль'] != role:
             continue
         text = card['запрос']
         hits = terms & {w[:5] for w in tokens(text)}
-        if not hits:
+        if not hits or (subjects and not subjects.issubset(hits)):
+            continue
+        if card['код'] == 'schedule' and not terms.intersection(
+                {'колле', 'занят', 'пары', 'групп'}):
             continue
         value = float(score(params, [features(question, text)])[0])
         result.append((len(hits), value, card))
@@ -176,7 +190,8 @@ def render(question, card, model, use_llm, db):
             draft = generate(question, fact)
             # Блокируем ссылки, новые числа и незавершённый ответ.
             if 'НЕТ ДАННЫХ' in draft.upper():
-                result, status = EMPTY, 'уточнение'
+                log_event(db, role, model, 'unknown', 'уточнение')
+                return EMPTY, 'unknown', 'уточнение'
             elif (draft and len(draft) < 800 and draft[-1] in '.!?'
                   and not re.search(r'https?://|www\.|пользователь|рассужд|<think>|карточк|давай разбер', draft, re.I)
                   and not changes_quantities(draft, fact)
