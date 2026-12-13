@@ -11,8 +11,8 @@ import routing_audit
 
 class RoutingTests(unittest.TestCase):
     def test_regressions(self):
-        rows = routing_audit.measure()
-        self.assertEqual(len(rows), 44)
+        rows = routing_audit.measure() + routing_audit.measure('new_cases.csv')
+        self.assertEqual(len(rows), 60)
         for row in rows:
             with self.subTest(question=row['вопрос']):
                 self.assertEqual(row['прогнозы'], [row['цель']] * 2)
