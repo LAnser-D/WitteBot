@@ -5,3 +5,10 @@ __pycache__/
 .venv/
 *.log
 .ipynb_checkpoints/
+
+backups/
+*.lock
+exports/
+*.tmp
+.runtime/
+
