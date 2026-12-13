@@ -1,0 +1,32 @@
+"""Проверки сценариев WitteBot без доступа к личным перепискам."""
+import unittest
+from unittest.mock import patch, Mock
+import tempfile
+from pathlib import Path
+import json
+
+import catalog
+import dialog
+import journal
+import service
+import transport
+
+
+class Release(unittest.TestCase):
+    def setUp(self):
+        self.db = journal.connect(':memory:')
+        self.addCleanup(self.db.close)
+        self.sessions = dialog.Sessions()
+        self.ask('Студент')
+
+    def ask(self, text):
+        message = {'chat': {'type': 'private', 'id': 7}, 'text': text}
+        response, keyboard = dialog.route(message, self.sessions, self.db, False)
+        self.buttons = [b['text'] for row in keyboard['keyboard'] for b in row]
+        return response
+
+    def test_roles(self):
+        self.assertIn('Абитуриент', self.ask('/applicant'))
+        self.assertIn('Студент', self.ask('/student'))
+        self.assertIn('Абитуриент', self.ask('абитуриент'))
+

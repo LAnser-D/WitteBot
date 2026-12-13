@@ -27,6 +27,7 @@ PAGE_SIZE = 6
 TTL = 30 * 60
 INSTRUCTIONS = (
     'Выберите тему кнопкой или напишите один вопрос.\n'
+    '/student и /applicant — выбор роли\n'
     '/topics — список тем\n'
     '/history — последние справки\n'
     '/saved — избранное\n'
@@ -217,6 +218,10 @@ def route(message, sessions, db, use_llm=True):
         sessions.reset(key)
         return HELP, menu(None, [])
     current = sessions.get(key)
+    if command in ('/student', '/applicant'):
+        text = ROLES[0 if command == '/student' else 1]
+    if not text.startswith('/'):
+        text = next((role for role in ROLES if role.casefold() == text.casefold()), text)
     if text in ROLES:
         current = sessions.select(key, text)
         hint = ('Попробуйте «Куда загрузить отчёт?»' if text == ROLES[0]
