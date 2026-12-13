@@ -89,3 +89,8 @@ class Release(unittest.TestCase):
             with patch('service.generate', return_value=text):
                 self.assertEqual(service.answer('Сдать отчёт', 'Студент')[2], 'проверка текста')
 
+    def test_conditions(self):
+        self.assertFalse(service.keeps_conditions('contract', 'Договор оформлять всегда.'))
+        self.assertFalse(service.keeps_conditions('job', 'Работать можно везде.'))
+        self.assertTrue(service.keeps_conditions('submit', 'За срок двух дней в кабинете практики.'))
+

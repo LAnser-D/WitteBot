@@ -146,11 +146,24 @@ def changes_quantities(text, fact):
     return bool(words(text) - words(fact))
 
 
+def keeps_conditions(topic, text):
+    value = text.casefold().replace('ё', 'е')
+    if topic == 'contract':
+        return ('кафедр' in value and 'не оформ' in value
+                and 'преддипломн' in value)
+    if topic == 'submit':
+        return all(term in value for term in ('практик', 'двух дней', 'кабинет'))
+    if topic == 'job':
+        return 'соответств' in value and 'программ' in value
+    return True
+
+
 def render(question, card, model, use_llm, db):
     role = card['роль']
     fact = card['ответ']
     result = fact
     status = 'карточка'
+    # Для критичных условий сохраняем исходную формулировку при смене смысла.
     if use_llm and card['код'] not in ('contact',):
         try:
             draft = generate(question, fact)
@@ -160,7 +173,8 @@ def render(question, card, model, use_llm, db):
             elif (draft and len(draft) < 800 and draft[-1] in '.!?'
                   and not re.search(r'https?://|www\.|пользователь|рассужд|<think>|карточк|давай разбер', draft, re.I)
                   and not changes_quantities(draft, fact)
-                  and not has_external_contact(draft)):
+                  and not has_external_contact(draft)
+                  and keeps_conditions(card['код'], draft)):
                 result, status = draft, 'генерация'
             else:
                 status = 'проверка текста'
