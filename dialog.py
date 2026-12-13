@@ -165,7 +165,7 @@ def choose(session, text, db, by_code):
         if not row:
             return 'Сначала выберите справку из списка тем.'
         from catalog import period
-        lines = [row['название']]
+        lines = [row['название'], '/topic ' + row['код']]
         if text == '/full':
             lines.append(row['ответ'])
         if period(row):
@@ -271,6 +271,12 @@ def route(message, sessions, db, use_llm=True):
     result = choose(current, text, db, by_code)
     if result is not None:
         return result, menu(current, available)
+    if command == '/topic':
+        code = text.partition(' ')[2].strip().lower()
+        if code not in by_code:
+            current.mode = 'topics'
+            return 'Выберите активную тему своей роли.', menu(current, available)
+        text = by_code[code]['название']
     if text.startswith('/'):
         return INSTRUCTIONS, menu(current, available)
     if not current.allow(sessions.clock()):

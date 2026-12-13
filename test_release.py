@@ -54,3 +54,8 @@ class Release(unittest.TestCase):
         self.assertIn('Регламент', self.ask('/SOURCE@WitteBot'))
         self.assertIn('Сдача отчёта', self.ask('/history@WitteBot'))
 
+    def test_topic(self):
+        self.assertIn('Выберите', self.ask('/topic contact'))
+        self.assertIn('двух дней', self.ask('/topic submit'))
+        self.assertIn('/topic submit', self.ask('/source'))
+
