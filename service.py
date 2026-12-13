@@ -113,6 +113,13 @@ def answer(question, role, model=1, use_llm=True, db=None):
     if re.search(r'(?:https?://|www\.|t\.me/|tg://|file://)', question, re.I):
         log_event(db, role, model, 'unknown', 'ограничение')
         return 'Введите вопрос без внешних ссылок.', 'unknown', 'ограничение'
+    if role == 'Абитуриент' and re.search(
+            r'суббот|воскресен|пятниц|час[ыа] работ|график|выходн', question, re.I):
+        available = {row['код'] for row in cards(role)}
+        if 'hours' not in available and re.search(r'комисси|при[её]мн', question, re.I):
+            log_event(db, role, model, 'unknown', 'уточнение')
+            return ('Актуальный график комиссии нужно сверить на сайте МУИВ.'
+                    '\n\nИсточник — https://www.muiv.ru/abitur/', 'unknown', 'уточнение')
     matches = rank(question, role, model)
     if not matches:
         log_event(db, role, model, 'unknown', 'уточнение')

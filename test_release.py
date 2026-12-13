@@ -215,3 +215,11 @@ class Release(unittest.TestCase):
             self.assertIn('Генератор недоступен',text)
             self.assertIn('двух дней',text)
 
+    def test_expired_hours(self):
+        from datetime import date
+        self.ask('Абитуриент')
+        with patch('catalog.active_today',return_value=date(2027, 6, 20)):
+            result = self.ask('Работает ли приёмная комиссия в субботу?')
+            self.assertIn('сверить', result)
+            self.assertNotIn('09:30',result)
+

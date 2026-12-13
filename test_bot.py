@@ -18,7 +18,8 @@ class BotTests(unittest.TestCase):
         self.question = 'Куда загрузить отчёт по практике?'
 
     def test_catalog(self):
-        data = cards()
+        from datetime import date
+        data = cards(day=date(2026, 12, 13))
         self.assertEqual(len({r['код'] for r in data}), 21)
         self.assertTrue(all(r['источник'] and r['роль'] in ROLES for r in data))
 

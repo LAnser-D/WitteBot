@@ -190,7 +190,8 @@ class Dialogue(unittest.TestCase):
             self.assertEqual(len(rows), 2)
             self.assertIn('submit', rows[1])
 
-    def test_period_in_generated_text(self):
+    @patch('catalog.active_today', return_value=date(2026, 12, 13))
+    def test_period_in_generated_text(self, _):
         with patch('service.generate', return_value='В субботу выходной.'):
             text, _, mode = service.answer('Часы работы комиссии', 'Абитуриент')
         self.assertEqual(mode, 'генерация')
