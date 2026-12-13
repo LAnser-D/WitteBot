@@ -188,3 +188,9 @@ class Release(unittest.TestCase):
             self.assertIn('В избранном — 0',self.ask('/profile'))
         self.assertFalse(self.sessions.get(7).recent)
 
+    def test_same_role(self):
+        self.ask('Сдача отчёта')
+        self.ask(dialog.SAVE)
+        self.ask('Студент')
+        self.assertIn('Сдача отчёта',self.ask('/saved'))
+

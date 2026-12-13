@@ -259,6 +259,10 @@ def route(message, sessions, db, use_llm=True):
     if not text.startswith('/'):
         text = next((role for role in ROLES if role.casefold() == text.casefold()), text)
     if text in ROLES:
+        if current and current.role == text:
+            current.mode = 'topics'
+            current.page = 0
+            return 'Вы уже выбрали эту аудиторию. Выберите тему.', menu(current, cards(text))
         current = sessions.select(key, text)
         hint = ('Попробуйте «Куда загрузить отчёт?»' if text == ROLES[0]
                 else 'Попробуйте «Как перевестись из другого вуза?»')
