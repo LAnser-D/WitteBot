@@ -77,3 +77,10 @@ class Release(unittest.TestCase):
                 result = service.answer('Сдать отчёт', 'Студент')
                 self.assertEqual(result[2], 'резерв')
 
+    def test_quantity(self):
+        self.assertTrue(service.changes_quantities('09:15', '09:30 и 18:15'))
+        with patch('service.generate', return_value='Загрузите через пять дней.'):
+            text, _, mode = service.answer('Сдать отчёт', 'Студент')
+            self.assertIn('двух дней', text)
+            self.assertEqual(mode, 'проверка текста')
+

@@ -125,6 +125,20 @@ def answer(question, role, model=1, use_llm=True, db=None):
     return render(question, card, model, use_llm, db)
 
 
+def changes_quantities(text, fact):
+    # Сверяем числа целиком, включая часы и дробные значения.
+    pattern = r'\d+(?:[:.,/]\d+)*'
+    allowed = set(re.findall(pattern, fact))
+    if set(re.findall(pattern, text)) - allowed:
+        return True
+    numeral = (r'\b(?:один|одного|одиннадцать|два|двух|три|тр[её]х|четыре|'
+               r'четыр[её]х|пять|пяти|шесть|шести|семь|семи|восемь|восьми|'
+               r'девять|девяти|десять|десяти|недел[яию]|месяц[аев]*)\b')
+    def words(value):
+        return set(re.findall(numeral, value.casefold().replace('ё', 'е')))
+    return bool(words(text) - words(fact))
+
+
 def render(question, card, model, use_llm, db):
     role = card['роль']
     fact = card['ответ']
@@ -134,12 +148,11 @@ def render(question, card, model, use_llm, db):
         try:
             draft = generate(question, fact)
             # Блокируем ссылки, новые числа и незавершённый ответ.
-            digits = lambda s: set(re.findall(r'\d+', s))
             if 'НЕТ ДАННЫХ' in draft.upper():
                 result, status = EMPTY, 'уточнение'
             elif (draft and len(draft) < 800 and draft[-1] in '.!?'
                   and not re.search(r'https?://|www\.|пользователь|рассужд|<think>|карточк|давай разбер', draft, re.I)
-                  and digits(draft) <= digits(fact)
+                  and not changes_quantities(draft, fact)
                   and all(mail in fact for mail in re.findall(r'[\w.+-]+@[\w.-]+', draft))):
                 result, status = draft, 'генерация'
             else:
