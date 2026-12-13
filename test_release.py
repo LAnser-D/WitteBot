@@ -49,3 +49,8 @@ class Release(unittest.TestCase):
         self.ask('/unsave')
         self.assertNotIn('Сдача отчёта', self.ask('/saved'))
 
+    def test_address(self):
+        self.ask('сдача отчёта')
+        self.assertIn('Регламент', self.ask('/SOURCE@WitteBot'))
+        self.assertIn('Сдача отчёта', self.ask('/history@WitteBot'))
+

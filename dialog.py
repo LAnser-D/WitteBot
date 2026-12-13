@@ -265,6 +265,9 @@ def route(message, sessions, db, use_llm=True):
     if not text:
         return 'Пожалуйста, задайте вопрос текстом.', menu(current, available)
     by_code = {item['код']: item for item in available}
+    # Приводим команды с адресом бота к одному формату.
+    if text.startswith('/') and len(text.split()) == 1:
+        text = command
     result = choose(current, text, db, by_code)
     if result is not None:
         return result, menu(current, available)
@@ -272,7 +275,7 @@ def route(message, sessions, db, use_llm=True):
         return INSTRUCTIONS, menu(current, available)
     if not current.allow(sessions.clock()):
         return 'Много вопросов подряд. Повторите через минуту.', menu(current, available)
-    selected = next((r for r in available if r['название'] == text), None)
+    selected = next((r for r in available if r['название'].casefold() == text.casefold()), None)
     if selected:
         # Прямой выбор темы всегда возвращает полный утверждённый текст.
         result, code, mode = render(text, selected, 1, False, db)
