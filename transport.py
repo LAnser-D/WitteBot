@@ -144,29 +144,37 @@ class Poller:
         self.sessions = Sessions()
 
     def respond(self, key, messages):
+        # Чтение справок должно оставаться доступным при недоступности статистики.
+        try:
+            db = self.db_factory()
+        except sqlite3.Error:
+            db = None
+        try:
+            return self.deliver(key, messages, db)
+        finally:
+            if db is not None:
+                db.close()
+
+    def deliver(self, key, messages, db):
         sent = 0
         failed = 0
-        db = self.db_factory()
-        try:
-            for message in messages:
+        for message in messages:
+            try:
+                pair = route(message, self.sessions, db, self.use_llm)
+                if pair:
+                    self.client.send(key, *pair)
+                    sent += 1
+            except ApiFailure as exc:
+                if exc.code == 401:
+                    raise
+                failed += 1
+            except (ValueError, OSError, sqlite3.Error, KeyError, TypeError):
+                failed += 1
                 try:
-                    pair = route(message, self.sessions, db, self.use_llm)
-                    if pair:
-                        self.client.send(key, *pair)
-                        sent += 1
-                except ApiFailure as exc:
-                    if exc.code == 401:
-                        raise
-                    failed += 1
-                except (ValueError, OSError, sqlite3.Error, KeyError, TypeError):
-                    failed += 1
-                    try:
-                        self.client.send(key, 'Не удалось прочитать справку. Попробуйте позже.',
-                                         {'remove_keyboard': True})
-                    except ApiFailure:
-                        pass
-        finally:
-            db.close()
+                    self.client.send(key, 'Не удалось прочитать справку. Попробуйте позже.',
+                                     {'remove_keyboard': True})
+                except ApiFailure:
+                    pass
         return sent, failed
 
     def cycle(self, pool):

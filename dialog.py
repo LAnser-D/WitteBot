@@ -210,6 +210,8 @@ def choose(session, text, db, by_code):
         if text in (UP, DOWN):
             if session.rated:
                 return 'Оценка уже учтена.'
+            if db is None:
+                return 'Оценки временно недоступны. Попробуйте позже.'
             vote(db, session.role, session.last, text == UP)
             session.rated = True
             if text == DOWN:

@@ -147,3 +147,11 @@ class Release(unittest.TestCase):
         valid = {'update_id':8,'message':{'chat':{'id':7,'type':'private'},'text':'/start'}}
         self.assertEqual(transport.grouped(bad+[valid],0),{7:[valid['message']]})
 
+    def test_offline_db(self):
+        import sqlite3
+        client=Mock()
+        poll=transport.Poller(client,Mock(),Mock(side_effect=sqlite3.OperationalError()),False)
+        items=[dict(chat={'id':7,'type':'private'},text=text) for text in ['Студент','Сдача отчёта']]
+        self.assertEqual(poll.respond(7,items),(2,0))
+        self.assertIn('Источник',client.send.call_args.args[1])
+
