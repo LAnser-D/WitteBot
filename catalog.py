@@ -167,7 +167,11 @@ def editing(path):
 
 def save(rows, version, path=PATH):
     # Проверяем версию уже под блокировкой и атомарно заменяем рабочий файл.
-    content = encode(rows)
+    return replace_checked(encode(rows), version, path)
+
+
+def replace_checked(content, version, path):
+    decode(content)
     with editing(path):
         old = path.read_bytes()
         if hashlib.sha256(old).hexdigest() != version:
@@ -197,4 +201,4 @@ def versions(path=PATH):
 def restore(choice, version, path=PATH):
     if choice not in versions(path):
         raise ValueError('Копия не найдена.')
-    return save(decode(choice.read_bytes()), version, path)
+    return replace_checked(choice.read_bytes(), version, path)
