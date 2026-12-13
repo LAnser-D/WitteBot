@@ -29,6 +29,7 @@ INSTRUCTIONS = (
     'Выберите тему кнопкой или напишите один вопрос.\n'
     '/student и /applicant — выбор роли\n'
     '/topics — список тем\n'
+    '/full — полный ответ, /source — основание\n'
     '/history — последние справки\n'
     '/saved — избранное\n'
     '/profile — текущая роль и сеанс\n'
@@ -158,6 +159,18 @@ def menu(session, available):
 
 
 def choose(session, text, db, by_code):
+    if text in ('/source', '/full'):
+        row = by_code.get(session.last)
+        if not row:
+            return 'Сначала выберите справку из списка тем.'
+        from catalog import period
+        lines = [row['название']]
+        if text == '/full':
+            lines.append(row['ответ'])
+        if period(row):
+            lines.append('Период действия — ' + period(row))
+        lines.append('Источник — ' + row['источник'])
+        return '\n\n'.join(lines)
     if text in ('/topics', TOPICS, NEXT, PREV):
         session.mode = 'topics'
         if text == NEXT:

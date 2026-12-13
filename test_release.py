@@ -35,3 +35,9 @@ class Release(unittest.TestCase):
         self.ask('/reset')
         self.assertIn('Выберите', self.ask('/profile'))
 
+    def test_evidence(self):
+        self.ask('Сдача отчёта')
+        self.assertIn('Регламент', self.ask('/source'))
+        self.assertIn('двух дней', self.ask('/full'))
+        self.assertEqual(journal.report(self.db)['count'], 1)
+
