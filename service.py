@@ -37,7 +37,12 @@ def generate(question, fact):
                     {'role': 'user', 'content': json.dumps(
                         dict(карточка=fact, вопрос=question), ensure_ascii=False) + ' /no_think'}])
     reply = post('http://127.0.0.1:11434/api/chat', body, 90)
-    draft = json.loads(reply['message']['content'])['answer']
+    if not isinstance(reply, dict) or reply.get('done_reason') == 'length':
+        raise ValueError('Ответ модели оборван.')
+    payload = json.loads(reply['message']['content'])
+    if not isinstance(payload, dict) or set(payload) != {'answer'}:
+        raise ValueError('Неожиданная структура ответа.')
+    draft = payload['answer']
     if not isinstance(draft, str):
         raise ValueError('Нет текста ответа')
     return draft.strip()

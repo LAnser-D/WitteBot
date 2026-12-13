@@ -71,3 +71,9 @@ class Release(unittest.TestCase):
             self.assertIn('без внешних', result[0])
             generate.assert_not_called()
 
+    def test_ollama(self):
+        for obj in [{'done_reason': 'length'}, {'message': {'content': '[]'}}]:
+            with patch('service.post', return_value=obj):
+                result = service.answer('Сдать отчёт', 'Студент')
+                self.assertEqual(result[2], 'резерв')
+
