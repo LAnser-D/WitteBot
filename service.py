@@ -43,11 +43,42 @@ def generate(question, fact):
     return draft.strip()
 
 
+def normalize_query(question, role):
+    # Варианты написания учитываются только при поиске, оригинал остаётся
+    # для генерации. Смысловые ключи добавляем только в пределах роли.
+    text = re.sub(r'\s+', ' ', question.lower().replace('ё', 'е')).strip()
+    if role == ROLES[0]:
+        rules = [
+            (r'\bне (успе[вл]\w*|смог\w*|получилось) .{0,32}(сдать|загрузить|отправить)', 'просрочил задолженность'),
+            (r'\bпропущен\w* срок', 'пропустил просрочил'),
+            (r'\b(?:отказали|отклонен\w*)\b', 'отклонили отказа'),
+            (r'\b(?:отчету|отчетом|отчета)\b', 'отчет'),
+            (r'\b(?:подработк\w*|трудоустро\w+)', 'вакансии трудоустройство'),
+        ]
+    else:
+        rules = [
+            (r'\bскид(?:ок|к\w*)\b', 'скидки акции'),
+            (r'\bакци\w*\b', 'акции'),
+            (r'\bпосле 9(?:-го)? класса\b', 'девятого класса колледж'),
+            (r'\b(?:тел\.?|телефонам|позвонить)\b', 'телефон контакты'),
+            (r'\bпт\b', 'пятница'),
+            (r'\bсб\b', 'суббота'),
+        ]
+    extras = []
+    for expression, words in rules:
+        if re.search(expression, text):
+            extras.extend(words.split())
+    if not extras:
+        return text
+    return text + ' ' + ' '.join(dict.fromkeys(extras))
+
+
 def rank(question, role, model):
     with np.load(ROOT / f'model{model}.npz', allow_pickle=False) as saved:
         params = list(saved.values())
     result = []
     # Общие слова не должны сами по себе приводить к выбору инструкции.
+    question = normalize_query(question, role)
     terms = {w[:5] for w in tokens(question)} - {'практ', 'униве', 'студе', 'абиту'}
     for card in cards(role):
         if card['роль'] != role:
