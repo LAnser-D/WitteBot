@@ -208,3 +208,10 @@ class Release(unittest.TestCase):
             self.assertIn('19.06.2027',self.ask('/dates'))
             self.assertIn('Часы работы комиссии',self.buttons)
 
+    def test_fallback_notice(self):
+        with patch('service.generate',side_effect=TimeoutError):
+            msg = {'chat':{'id':7,'type':'private'},'text':'Куда сдать отчёт?'}
+            text,_ = dialog.route(msg,self.sessions,self.db,True)
+            self.assertIn('Генератор недоступен',text)
+            self.assertIn('двух дней',text)
+

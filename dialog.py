@@ -340,6 +340,10 @@ def route(message, sessions, db, use_llm=True):
         result, code, mode = render(text, selected, 1, False, db)
     else:
         result, code, mode = answer(text, current.role, 1, use_llm and current.generate, db)
+    if mode in ('резерв', 'проверка текста'):
+        reason = ('Генератор недоступен.' if mode == 'резерв'
+                  else 'Сформулированный ответ не прошёл проверку.')
+        result = reason + ' Показываю исходную справку.\n\n' + result
     if code in by_code and mode != 'уточнение':
         current.remember(code)
     else:
