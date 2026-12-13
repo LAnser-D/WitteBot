@@ -65,3 +65,9 @@ class Release(unittest.TestCase):
                 self.assertEqual(service.answer(text, 'Студент')[1], 'private')
             generate.assert_not_called()
 
+    def test_link(self):
+        with patch('service.generate') as generate:
+            result = service.answer('Отчёт https://example.org', 'Студент')
+            self.assertIn('без внешних', result[0])
+            generate.assert_not_called()
+

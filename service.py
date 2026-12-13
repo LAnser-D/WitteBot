@@ -105,6 +105,9 @@ def answer(question, role, model=1, use_llm=True, db=None):
                  question, re.I):
         log_event(db, role, model, 'private', 'ограничение')
         return PRIVATE, 'private', 'ограничение'
+    if re.search(r'(?:https?://|www\.|t\.me/|tg://|file://)', question, re.I):
+        log_event(db, role, model, 'unknown', 'ограничение')
+        return 'Введите вопрос без внешних ссылок.', 'unknown', 'ограничение'
     matches = rank(question, role, model)
     if not matches:
         log_event(db, role, model, 'unknown', 'уточнение')
