@@ -163,3 +163,11 @@ class Release(unittest.TestCase):
         self.assertEqual(poll.respond(7,[msg,msg]),(0,1))
         self.assertIsNone(poll.sessions.get(7))
 
+    def test_age(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = transport.Progress(7,Path(d))
+            p.offset = 42
+            p.last_update = 1
+            p.write('ожидание')
+            self.assertEqual(transport.Progress(7,Path(d)).offset,0)
+

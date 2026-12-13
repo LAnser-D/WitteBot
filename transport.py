@@ -87,6 +87,7 @@ class Progress:
     def __init__(self, bot_id, folder=ROOT / '.runtime'):
         folder.mkdir(exist_ok=True)
         self.path = folder / (str(int(bot_id)) + '.json')
+        self.last_update = 0
         self.offset = 0
         self.delivered = 0
         self.errors = 0
@@ -94,14 +95,17 @@ class Progress:
         if self.path.exists():
             try:
                 state = json.loads(self.path.read_text('utf8'))
-                if time.time() - self.path.stat().st_mtime < 86400:
+                self.last_update = float(state.get('last_update', self.path.stat().st_mtime))
+                if 0 <= time.time() - self.last_update < 86400:
                     self.offset = max(0, int(state['offset']))
             except (OSError, KeyError, TypeError, ValueError):
                 self.offset = 0
 
     def write(self, status):
         self.status = status
-        data = dict(offset=self.offset, status=status,
+        if self.offset and not self.last_update:
+            self.last_update = time.time()
+        data = dict(offset=self.offset, status=status, last_update=self.last_update,
                     updated=datetime.now(timezone.utc).isoformat(timespec='seconds'),
                     delivered=self.delivered, errors=self.errors)
         temporary = self.path.with_suffix('.tmp')
@@ -184,6 +188,8 @@ class Poller:
 
     def cycle(self, pool):
         self.sessions.prune()
+        if self.state.offset and time.time() - self.state.last_update >= 86400:
+            self.state.offset = 0
         items = self.client.receive(self.state.offset)
         if not items:
             self.state.write('ожидание')
@@ -195,6 +201,7 @@ class Poller:
             self.state.delivered += sent
             self.state.errors += failed
         self.state.offset = max(self.state.offset, max(row['update_id'] for row in items)+1)
+        self.state.last_update = time.time()
         self.state.write('получены обновления')
 
     def run(self):
