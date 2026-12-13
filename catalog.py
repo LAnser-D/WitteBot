@@ -9,6 +9,7 @@ import io
 from pathlib import Path
 import re
 import tempfile
+import unicodedata
 from urllib.parse import urlsplit
 
 from download import ROOT
@@ -62,7 +63,9 @@ def clean(raw):
         value = raw.get(key, '')
         if not isinstance(value, str):
             raise ValueError(f'Отсутствует значение поля «{key}».')
-        value = ' '.join(value.split())
+        value = unicodedata.normalize('NFC', ' '.join(value.split()))
+        if any(unicodedata.category(ch) in ('Cc', 'Cf') for ch in value):
+            raise ValueError(f'Поле «{key}» содержит невидимые управляющие знаки.')
         if not value and key not in ('с', 'по'):
             raise ValueError(f'Заполните поле «{key}».')
         if len(value) > limit:

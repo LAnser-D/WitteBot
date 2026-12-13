@@ -99,3 +99,7 @@ class Release(unittest.TestCase):
             with self.assertRaises(ValueError):
                 catalog.clean(dict(catalog.cards()[0], название=name))
 
+    def test_hidden(self):
+        with self.assertRaises(ValueError):
+            catalog.clean(dict(catalog.cards()[0], название='Имя\u200bтемы'))
+
