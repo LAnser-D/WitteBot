@@ -29,6 +29,7 @@ INSTRUCTIONS = (
     'Выберите тему кнопкой или напишите один вопрос.\n'
     'Проект ВКР • Лансере Даниил Петрович • @WitteHelpDP_bot\n'
     '/settings — настройки текущего сеанса\n'
+    '/export last или /export saved — памятка DOCX\n'
     '/model 1 или 2 — регрессия или сеть\n'
     '/generation on/off — генерация, /page 2 — страница тем\n'
     '/columns 1 или 2 — число столбцов тем\n'
@@ -354,6 +355,18 @@ def route(message, sessions, db, use_llm=True):
         arg = ' '.join(text.split()[1:]).lower()
         answer_text = configure(current, command, arg, available, use_llm)
         return answer_text, menu(current, available)
+    if command == '/export':
+        from handout import create
+        arg = text.partition(' ')[2].strip().lower() or 'last'
+        if arg not in ('last', 'saved'):
+            return 'Используйте /export last или /export saved.', menu(current, available)
+        keys = current.saved if arg == 'saved' else [current.last]
+        rows = [by_code[k] for k in keys if k in by_code]
+        if not rows:
+            return 'Нет справок для выгрузки. Выберите тему.', menu(current, available)
+        if not current.allow(sessions.clock()):
+            return 'Повторите через минуту.', menu(current, available)
+        return create(rows), menu(current, available)
     result = choose(current, text, db, by_code)
     if result is not None:
         return result, menu(current, available)

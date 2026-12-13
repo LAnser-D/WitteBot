@@ -72,15 +72,20 @@ class Client:
     def send(self, key, text, markup):
         payload = dict(chat_id=key, text=text, reply_markup=markup,
                        link_preview_options={'is_disabled': True})
+        from handout import Handout
+        method = 'sendMessage'
+        if isinstance(text, Handout):
+            payload = dict(chat_id=key, document=text, reply_markup=markup)
+            method = 'sendDocument'
         # Автоповтор только при явном отказе 429. При сетевом тайм-ауте
         # сообщение могло уже дойти до получателя.
         try:
-            self.call('sendMessage', payload)
+            self.call(method, payload)
         except ApiFailure as exc:
             if exc.code != 429:
                 raise
             time.sleep(exc.delay)
-            self.call('sendMessage', payload)
+            self.call(method, payload)
 
 
 class Progress:

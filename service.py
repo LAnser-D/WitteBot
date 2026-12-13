@@ -16,8 +16,13 @@ PRIVATE = 'Не отправляйте личные данные. Для пер�
 
 
 def post(url, payload, timeout=45):
-    data = json.dumps(payload, ensure_ascii=False).encode()
-    req = Request(url, data, {'Content-Type': 'application/json'})
+    from handout import Handout, multipart
+    if isinstance(payload.get('document'), Handout):
+        data, content_type = multipart(payload)
+    else:
+        data = json.dumps(payload, ensure_ascii=False).encode()
+        content_type = 'application/json'
+    req = Request(url, data, {'Content-Type': content_type})
     with urlopen(req, timeout=timeout) as response:
         return json.load(response)
 
