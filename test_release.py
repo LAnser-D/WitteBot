@@ -108,3 +108,8 @@ class Release(unittest.TestCase):
             with self.assertRaises(ValueError):
                 catalog.clean(dict(catalog.cards()[0], **{key:'Смотрите example.org'}))
 
+    def test_csv_bad(self):
+        content = ';'.join(catalog.FIELDS)+'\n"оборванная строка'
+        with self.assertRaisesRegex(ValueError, 'CSV'):
+            catalog.decode(content.encode())
+

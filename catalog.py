@@ -127,10 +127,13 @@ def validate(rows):
 
 def decode(content):
     text = content.decode('utf-8-sig')
-    reader = csv.DictReader(io.StringIO(text), delimiter=';')
+    reader = csv.DictReader(io.StringIO(text), delimiter=';', strict=True)
     if tuple(reader.fieldnames or ()) != FIELDS:
         raise ValueError('Неверный порядок столбцов справочника.')
-    rows = list(reader)
+    try:
+        rows = list(reader)
+    except csv.Error as exc:
+        raise ValueError(f'Неверная запись CSV в строке {reader.line_num}.') from exc
     if any(None in row for row in rows):
         raise ValueError('Слишком много столбцов. Проверьте разделители.')
     return validate(rows)
