@@ -5,7 +5,7 @@ from catalog import cards, period, ROLES
 from journal import event as log_event
 import json
 import re
-import sqlite3
+import unicodedata
 from urllib.request import Request, urlopen
 
 from train import ROOT, features, score, tokens, np
@@ -93,12 +93,15 @@ def rank(question, role, model):
 
 
 def answer(question, role, model=1, use_llm=True, db=None):
-    question = question.strip()
+    # Скрытые форматирующие символы не должны разрывать проверяемые слова.
+    question = unicodedata.normalize('NFKC', question)
+    question = ''.join(c for c in question if unicodedata.category(c) != 'Cf')
+    question = ' '.join(question.split())
     if role not in ROLES:
         return HELP, 'menu', 'меню'
     if not question or len(question) > 500:
         return 'Введите вопрос длиной от 1 до 500 символов.', 'length', 'ограничение'
-    if re.search(r'@|(?:\d[\s()+-]*){6}|паспорт|парол|снилс|моя оценка|статус моего',
+    if re.search(r'@|(?:\d[\s()+-]*){6}|паспорт|парол|снилс|моя оценка|статус моего|мой логин|код из смс|номер зач[её]тк',
                  question, re.I):
         log_event(db, role, model, 'private', 'ограничение')
         return PRIVATE, 'private', 'ограничение'

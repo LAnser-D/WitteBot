@@ -59,3 +59,9 @@ class Release(unittest.TestCase):
         self.assertIn('двух дней', self.ask('/topic submit'))
         self.assertIn('/topic submit', self.ask('/source'))
 
+    def test_sensitive(self):
+        with patch('service.generate') as generate:
+            for text in ['мой пар\u200bоль для отчёта', 'отчёт １２３４５６', 'код из смс']:
+                self.assertEqual(service.answer(text, 'Студент')[1], 'private')
+            generate.assert_not_called()
+
