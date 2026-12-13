@@ -28,6 +28,7 @@ TTL = 30 * 60
 INSTRUCTIONS = (
     'Выберите тему кнопкой или напишите один вопрос.\n'
     '/student и /applicant — выбор роли\n'
+    '/find отчёт — поиск темы по словам\n'
     '/topics — список тем\n'
     '/full — полный ответ, /source — основание\n'
     '/history — последние справки\n'
@@ -295,6 +296,24 @@ def route(message, sessions, db, use_llm=True):
     result = choose(current, text, db, by_code)
     if result is not None:
         return result, menu(current, available)
+    if command == '/find':
+        from service import tokens
+        query = text.partition(' ')[2].strip().casefold()
+        terms = {word[:5] for word in tokens(query)}
+        if not terms or len(query) > 80:
+            return 'После /find укажите короткую тему, например /find отчёт.', menu(current, available)
+        results = []
+        for row in available:
+            words = tokens(row['название']+' '+row['запрос'])
+            hits = terms & {word[:5] for word in words}
+            if hits:
+                results.append((len(hits), row['название']))
+        results.sort(key=lambda item: (-item[0], item[1]))
+        if not results:
+            return 'Подходящих тем нет. Откройте /topics.', menu(current, available)
+        options = [[title] for _, title in results[:6]]
+        options.append([TOPICS, HOME])
+        return 'Выберите подходящую справку.', buttons(options)
     if command == '/topic':
         code = text.partition(' ')[2].strip().lower()
         if code not in by_code:

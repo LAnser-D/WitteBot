@@ -194,3 +194,10 @@ class Release(unittest.TestCase):
         self.ask('Студент')
         self.assertIn('Сдача отчёта',self.ask('/saved'))
 
+    def test_find(self):
+        self.ask('/find отчёт')
+        self.assertIn('Сдача отчёта', self.buttons)
+        self.assertIn('Проверка отчёта', self.buttons)
+        self.assertNotIn('Магистратура', self.buttons)
+        self.assertIn('Подходящих тем нет',self.ask('/find магистратура'))
+
