@@ -142,3 +142,8 @@ class Release(unittest.TestCase):
             with self.assertRaises(transport.ApiFailure):
                 client.receive(0)
 
+    def test_malformed(self):
+        bad = [{'update_id':i,'message':m} for i,m in enumerate([1,{'chat':3},{'from':None}])]
+        valid = {'update_id':8,'message':{'chat':{'id':7,'type':'private'},'text':'/start'}}
+        self.assertEqual(transport.grouped(bad+[valid],0),{7:[valid['message']]})
+

@@ -119,7 +119,13 @@ def grouped(updates, offset):
             continue
         seen.add(number)
         message = record.get('message') or {}
-        chat = message.get('chat') or {}
+        if not isinstance(message, dict):
+            continue
+        chat = message.get('chat')
+        if not isinstance(chat, dict) or not isinstance(message.get('from', {}), dict):
+            continue
+        if not isinstance(message.get('text', ''), str):
+            continue
         key = chat.get('id')
         if chat.get('type') != 'private' or not isinstance(key, int):
             continue
