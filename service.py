@@ -130,23 +130,5 @@ def dispatch(message, sessions, db, use_llm=True):
 
 
 def telegram(token):
-    import time
-    endpoint = 'https://api.telegram.org/bot' + token + '/'
-    sessions = {}
-    db = sqlite3.connect(ROOT / 'events.sqlite')
-    offset = 0
-    keyboard = {'keyboard': [[{'text': r} for r in ROLES]], 'resize_keyboard': True}
-    while True:
-        try:
-            update = post(endpoint+'getUpdates', dict(offset=offset, timeout=20,
-                                                       allowed_updates=['message']))
-            for item in update['result']:
-                message = item.get('message', {})
-                reply = dispatch(message, sessions, db)
-                if reply:
-                    post(endpoint+'sendMessage', dict(chat_id=message['chat']['id'],
-                                                      text=reply, reply_markup=keyboard))
-                offset = item['update_id'] + 1
-        except (OSError, ValueError, KeyError):
-            print('Ошибка связи. Проверьте сеть, токен и отсутствие второго процесса.')
-            time.sleep(5)
+    from transport import run
+    run(token, post)

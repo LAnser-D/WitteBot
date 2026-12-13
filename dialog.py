@@ -4,6 +4,8 @@
 from collections import OrderedDict, deque
 from dataclasses import dataclass, field
 import time
+import threading
+from functools import wraps
 
 from catalog import ROLES, cards
 from journal import vote
@@ -67,13 +69,23 @@ class Session:
         return True
 
 
+def synchronized(method):
+    @wraps(method)
+    def guarded(self, *args, **kwargs):
+        with self.lock:
+            return method(self, *args, **kwargs)
+    return guarded
+
+
 class Sessions:
     def __init__(self, ttl=TTL, limit=300, clock=time.monotonic):
+        self.lock = threading.RLock()
         self.ttl = ttl
         self.limit = limit
         self.clock = clock
         self.items = OrderedDict()
 
+    @synchronized
     def prune(self):
         now = self.clock()
         while self.items:
@@ -82,6 +94,7 @@ class Sessions:
                 break
             self.items.popitem(last=False)
 
+    @synchronized
     def get(self, key):
         self.prune()
         current = self.items.get(key)
@@ -90,6 +103,7 @@ class Sessions:
             self.items.move_to_end(key)
         return current
 
+    @synchronized
     def select(self, key, role):
         if role not in ROLES:
             raise ValueError('Неизвестная роль')
@@ -100,6 +114,7 @@ class Sessions:
         self.items[key] = Session(role, self.clock())
         return self.items[key]
 
+    @synchronized
     def reset(self, key):
         self.items.pop(key, None)
 
