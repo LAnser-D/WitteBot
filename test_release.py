@@ -129,3 +129,10 @@ class Release(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'новый код'):
                 quality.plan_import(path, rows)
 
+    def test_retry(self):
+        client = transport.Client('test', Mock(return_value={'ok':False, 'parameters':None}))
+        with self.assertRaises(transport.ApiFailure) as caught:
+            client.receive(0)
+        self.assertEqual(caught.exception.delay,5)
+        self.assertEqual(transport.ApiFailure(429, 'bad').delay,5)
+

@@ -17,7 +17,11 @@ from journal import connect
 class ApiFailure(Exception):
     def __init__(self, code, delay=5):
         self.code = code
-        self.delay = min(max(int(delay), 1), 3600)
+        try:
+            seconds = int(delay)
+        except (TypeError, ValueError, OverflowError):
+            seconds = 5
+        self.delay = min(max(seconds, 1), 3600)
         super().__init__(f'Ошибка Telegram {code}')
 
 
@@ -43,7 +47,8 @@ class Client:
         if not isinstance(result, dict):
             raise ApiFailure(502)
         if not result.get('ok'):
-            delay = result.get('parameters', {}).get('retry_after', 5)
+            options = result.get('parameters')
+            delay = options.get('retry_after', 5) if isinstance(options, dict) else 5
             raise ApiFailure(result.get('error_code', 502), delay)
         return result['result']
 
