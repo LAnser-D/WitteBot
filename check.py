@@ -3,7 +3,8 @@
 import json
 import sqlite3
 import sys
-from service import ROOT, ROLES, answer, dispatch
+from service import ROOT, ROLES, answer
+from dialog import route, Sessions
 
 CASES = [
     (0, 'Можно ли проходить практику по месту работы?', 'job'),
@@ -31,14 +32,14 @@ CASES = [
 
 def check():
     db = sqlite3.connect(':memory:')
-    sessions = {}
+    sessions = Sessions()
     for text in ('/start', 'Студент', CASES[1][1], '/reset'):
-        result = dispatch({'chat': {'id': 1, 'type': 'private'}, 'text': text},
+        result, keyboard = route({'chat': {'id': 1, 'type': 'private'}, 'text': text},
                           sessions, db, False)
-        assert result
+        assert result and keyboard["keyboard"]
         if text == CASES[1][1]:
             assert 'двух дней' in result
-    assert not sessions and dispatch({'chat': {'type': 'group'}}, sessions, db) is None
+    assert not sessions.items and route({'chat': {'type': 'group'}}, sessions, db) is None
     for number in (1, 2):
         rows = []
         for role, q, expected in CASES:

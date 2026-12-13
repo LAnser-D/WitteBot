@@ -6,7 +6,8 @@ from unittest.mock import patch
 import json
 import numpy as np
 
-from service import answer, dispatch, ROOT, cards, ROLES
+from service import answer, ROOT, cards, ROLES
+from dialog import route, Sessions
 from train import metrics, score
 
 
@@ -44,15 +45,16 @@ class BotTests(unittest.TestCase):
             generate.assert_not_called()
 
     def test_chat_state(self):
-        sessions = {}
+        sessions = Sessions()
         def send(chat_id, text):
-            return dispatch(dict(chat=dict(type='private', id=chat_id), text=text),
+            return route(dict(chat=dict(type='private', id=chat_id), text=text),
                             sessions, self.db, False)
         send(1, ROLES[0])
         send(2, ROLES[1])
         send(1, '/reset')
-        self.assertEqual(sessions, {2: ROLES[1]})
-        self.assertIn('Выберите', send(1, self.question))
+        self.assertIsNone(sessions.get(1))
+        self.assertEqual(sessions.get(2).role, ROLES[1])
+        self.assertIn('Выберите', send(1, self.question)[0])
 
     def test_log(self):
         answer(self.question, ROLES[0], 1, False, self.db)

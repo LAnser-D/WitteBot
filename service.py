@@ -187,24 +187,6 @@ def render(question, card, model, use_llm, db):
     return result + '\n\nИсточник — ' + card['источник'], card['код'], status
 
 
-def dispatch(message, sessions, db, use_llm=True):
-    chat = message.get('chat', {})
-    if chat.get('type') != 'private':
-        return None
-    key = chat['id']
-    text = message.get('text', '').strip()
-    if text in ('/start', '/help', '/reset'):
-        sessions.pop(key, None)
-        return HELP
-    if text in ROLES:
-        sessions[key] = text
-        return ('Задайте вопрос о практике или карьере.' if text == ROLES[0]
-                else 'Задайте вопрос о поступлении, переводе или приёмной комиссии.')
-    if key not in sessions:
-        return HELP
-    return answer(text, sessions[key], 1, use_llm, db)[0]
-
-
 def telegram(token):
     from transport import run
     run(token, post)
