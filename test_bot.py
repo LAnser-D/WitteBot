@@ -18,7 +18,7 @@ class BotTests(unittest.TestCase):
 
     def test_catalog(self):
         data = cards()
-        self.assertEqual(len({r['код'] for r in data}), 12)
+        self.assertEqual(len({r['код'] for r in data}), 21)
         self.assertTrue(all(r['источник'] and r['роль'] in ROLES for r in data))
 
     def test_offline(self):

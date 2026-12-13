@@ -1,7 +1,8 @@
 # Лансере Даниил Петрович
 # Автоматизированная система поддержки студентов и абитуриентов на основе генеративного искусственного интеллекта в Telegram-боте
 """Общий обработчик для Telegram и локального стенда."""
-import csv
+from catalog import cards, period, ROLES
+from journal import event as log_event
 import json
 import re
 import sqlite3
@@ -9,7 +10,6 @@ from urllib.request import Request, urlopen
 
 from train import ROOT, features, score, tokens, np
 
-ROLES = ('Студент', 'Абитуриент')
 HELP = 'Выберите «Студент» или «Абитуриент». Не отправляйте номера документов, телефоны и пароли.'
 EMPTY = 'Уточните тему вопроса или обратитесь в университет. Подтверждённых сведений недостаточно.'
 PRIVATE = 'Не отправляйте личные данные. Для персонального вопроса используйте личный кабинет.'
@@ -37,12 +37,10 @@ def generate(question, fact):
                     {'role': 'user', 'content': json.dumps(
                         dict(карточка=fact, вопрос=question), ensure_ascii=False) + ' /no_think'}])
     reply = post('http://127.0.0.1:11434/api/chat', body, 90)
-    return json.loads(reply['message']['content'])['answer'].strip()
-
-
-def cards():
-    with (ROOT / 'knowledge.csv').open(encoding='utf8') as f:
-        return list(csv.DictReader(f, delimiter=';'))
+    draft = json.loads(reply['message']['content'])['answer']
+    if not isinstance(draft, str):
+        raise ValueError('Нет текста ответа')
+    return draft.strip()
 
 
 def rank(question, role, model):
@@ -51,7 +49,7 @@ def rank(question, role, model):
     result = []
     # Общие слова не должны сами по себе приводить к выбору инструкции.
     terms = {w[:5] for w in tokens(question)} - {'практ', 'униве', 'студе', 'абиту'}
-    for card in cards():
+    for card in cards(role):
         if card['роль'] != role:
             continue
         text = card['запрос']
@@ -63,16 +61,6 @@ def rank(question, role, model):
     return sorted(result, key=lambda item: item[:2], reverse=True)
 
 
-def log_event(db, role, number, code, status):
-    # В базе остаётся только статистика тематик и режимов работы.
-    with db:
-        db.execute("""CREATE TABLE IF NOT EXISTS events(
-            id INTEGER PRIMARY KEY, created TEXT DEFAULT CURRENT_TIMESTAMP,
-            role TEXT, model INTEGER, topic TEXT, status TEXT)""")
-        db.execute('INSERT INTO events(role,model,topic,status) VALUES(?,?,?,?)',
-                   (role, number, code, status))
-
-
 def answer(question, role, model=1, use_llm=True, db=None):
     question = question.strip()
     if role not in ROLES:
@@ -81,15 +69,26 @@ def answer(question, role, model=1, use_llm=True, db=None):
         return 'Введите вопрос длиной от 1 до 500 символов.', 'length', 'ограничение'
     if re.search(r'@|(?:\d[\s()+-]*){6}|паспорт|парол|снилс|моя оценка|статус моего',
                  question, re.I):
+        log_event(db, role, model, 'private', 'ограничение')
         return PRIVATE, 'private', 'ограничение'
     matches = rank(question, role, model)
     if not matches:
+        log_event(db, role, model, 'unknown', 'уточнение')
         return EMPTY, 'unknown', 'уточнение'
     _, _, card = matches[0]
+    if len(matches) > 1 and matches[0][:2] == matches[1][:2]:
+        names = [m[2]['название'] for m in matches[:2]]
+        log_event(db, role, model, 'unknown', 'уточнение')
+        return 'Уточните тему. ' + ' или '.join(names) + '?', 'unknown', 'уточнение'
+    return render(question, card, model, use_llm, db)
+
+
+def render(question, card, model, use_llm, db):
+    role = card['роль']
     fact = card['ответ']
     result = fact
     status = 'карточка'
-    if use_llm:
+    if use_llm and card['код'] not in ('contact',):
         try:
             draft = generate(question, fact)
             # Блокируем ссылки, новые числа и незавершённый ответ.
@@ -107,6 +106,8 @@ def answer(question, role, model=1, use_llm=True, db=None):
             status = 'резерв'
     if db is not None:
         log_event(db, role, model, card['код'], status)
+    if period(card):
+        result += '\n\nПериод действия — ' + period(card) + '.'
     return result + '\n\nИсточник — ' + card['источник'], card['код'], status
 
 

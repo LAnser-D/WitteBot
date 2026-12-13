@@ -1,0 +1,236 @@
+# Лансере Даниил Петрович
+# Автоматизированная система поддержки студентов и абитуриентов на основе генеративного искусственного интеллекта в Telegram-боте
+"""Сеансы диалога, меню тем, повторное чтение справок и обратная связь."""
+from collections import OrderedDict, deque
+from dataclasses import dataclass, field
+import time
+
+from catalog import ROLES, cards
+from journal import vote
+
+HELP = ('Выберите «Студент» или «Абитуриент». Это учебный помощник МУИВ.\n'
+        'Не отправляйте номера документов, телефоны и пароли.')
+HOME = 'Сменить роль'
+TOPICS = 'Все темы'
+HISTORY = 'Недавние'
+SAVE = 'В избранное'
+SAVED = 'Избранное'
+REMOVE = 'Убрать из избранного'
+UP = 'Полезно'
+DOWN = 'Не помогло'
+CLEAR = 'Очистить историю'
+NEXT = 'Далее →'
+PREV = '← Назад'
+PAGE_SIZE = 6
+TTL = 30 * 60
+INSTRUCTIONS = (
+    'Выберите тему кнопкой или напишите один вопрос.\n'
+    '/topics — список тем\n'
+    '/history — последние справки\n'
+    '/saved — избранное\n'
+    '/privacy — какие данные сохраняются\n'
+    '/reset — очистить сеанс и сменить роль')
+PRIVACY = (
+    'В журнал входят время, роль, код темы, режим ответа и номер модели. '
+    'Оценки учитываются отдельно. Тексты вопросов и идентификаторы чатов '
+    'в журнал не записываются. Последние темы и избранное хранятся в памяти '
+    'до сброса или 30 минут бездействия. Переписка остаётся в Telegram. '
+    'Не отправляйте личные данные.')
+
+
+@dataclass
+class Session:
+    role: str
+    changed: float
+    recent: deque = field(default_factory=lambda: deque(maxlen=5))
+    saved: list = field(default_factory=list)
+    last: str = ''
+    rated: bool = False
+    page: int = 0
+    mode: str = 'topics'
+    responses: deque = field(default_factory=deque)
+
+    def remember(self, topic):
+        if topic in self.recent:
+            self.recent.remove(topic)
+        self.recent.appendleft(topic)
+        self.last = topic
+        self.rated = False
+        self.mode = 'answer'
+
+    def allow(self, instant):
+        while self.responses and instant - self.responses[0] >= 60:
+            self.responses.popleft()
+        if len(self.responses) >= 12:
+            return False
+        self.responses.append(instant)
+        return True
+
+
+class Sessions:
+    def __init__(self, ttl=TTL, limit=300, clock=time.monotonic):
+        self.ttl = ttl
+        self.limit = limit
+        self.clock = clock
+        self.items = OrderedDict()
+
+    def prune(self):
+        now = self.clock()
+        while self.items:
+            first = next(iter(self.items.values()))
+            if now - first.changed < self.ttl:
+                break
+            self.items.popitem(last=False)
+
+    def get(self, key):
+        self.prune()
+        current = self.items.get(key)
+        if current:
+            current.changed = self.clock()
+            self.items.move_to_end(key)
+        return current
+
+    def select(self, key, role):
+        if role not in ROLES:
+            raise ValueError('Неизвестная роль')
+        self.prune()
+        self.reset(key)
+        if len(self.items) >= self.limit:
+            self.items.popitem(last=False)
+        self.items[key] = Session(role, self.clock())
+        return self.items[key]
+
+    def reset(self, key):
+        self.items.pop(key, None)
+
+
+def buttons(rows):
+    return {'keyboard': [[{'text': text} for text in line] for line in rows if line],
+            'resize_keyboard': True, 'is_persistent': True}
+
+
+def menu(session, available):
+    if not session:
+        return buttons([ROLES])
+    by_code = {item['код']: item['название'] for item in available}
+    rows = []
+    if session.mode == 'answer' and session.last in by_code:
+        if not session.rated:
+            rows.append([UP, DOWN])
+        rows.append([REMOVE if session.last in session.saved else SAVE, TOPICS])
+    elif session.mode in ('recent', 'saved'):
+        codes = session.recent if session.mode == 'recent' else session.saved
+        rows.extend([[by_code[c]] for c in codes if c in by_code])
+        rows.append([TOPICS, CLEAR])
+    else:
+        pages = max(1, (len(available)+PAGE_SIZE-1)//PAGE_SIZE)
+        session.page = max(0, min(pages-1, session.page))
+        start = session.page * PAGE_SIZE
+        names = [item['название'] for item in available[start:start+PAGE_SIZE]]
+        rows.extend(names[i:i+2] for i in range(0, len(names), 2))
+        nav = []
+        if session.page:
+            nav.append(PREV)
+        if session.page + 1 < pages:
+            nav.append(NEXT)
+        if nav:
+            rows.append(nav)
+    rows.append([HISTORY, SAVED])
+    rows.append([HOME, '/help'])
+    return buttons(rows)
+
+
+def choose(session, text, db, by_code):
+    if text in ('/topics', TOPICS, NEXT, PREV):
+        session.mode = 'topics'
+        if text == NEXT:
+            session.page += 1
+        elif text == PREV:
+            session.page -= 1
+        else:
+            session.page = 0
+        return 'Выберите тему на клавиатуре или введите вопрос.'
+    if text in ('/history', HISTORY, '/saved', SAVED):
+        recent = text in ('/history', HISTORY)
+        session.mode = 'recent' if recent else 'saved'
+        codes = session.recent if recent else session.saved
+        labels = [by_code[c]['название'] for c in codes if c in by_code]
+        if not labels:
+            return 'Здесь пока нет справок. Выберите тему.'
+        title = 'Последние темы' if recent else 'Избранное'
+        return title + '\n' + '\n'.join(labels)
+    if text == CLEAR:
+        session.recent.clear()
+        session.saved.clear()
+        session.last = ''
+        session.mode = 'topics'
+        return 'История тем и избранное в текущем сеансе очищены.'
+    if text in (SAVE, REMOVE, UP, DOWN):
+        if session.last not in by_code:
+            return 'Сначала откройте актуальную справку.'
+        if text in (UP, DOWN):
+            if session.rated:
+                return 'Оценка уже учтена.'
+            vote(db, session.role, session.last, text == UP)
+            session.rated = True
+            if text == DOWN:
+                return 'Спасибо. Попробуйте выбрать другую тему или уточнить вопрос.'
+            return 'Спасибо за оценку!'
+        if text == SAVE:
+            if session.last not in session.saved:
+                if len(session.saved) >= 8:
+                    return 'В избранном уже восемь тем. Уберите одну из них.'
+                session.saved.append(session.last)
+            return 'Справка добавлена в избранное на время сеанса.'
+        if session.last in session.saved:
+            session.saved.remove(session.last)
+        return 'Справка убрана из избранного.'
+    return None
+
+
+def route(message, sessions, db, use_llm=True):
+    from service import answer, render
+    chat = message.get('chat') or {}
+    key = chat.get('id')
+    if chat.get('type') != 'private' or not isinstance(key, int):
+        return None
+    if message.get('from', {}).get('is_bot'):
+        return None
+    text = (message.get('text') or '').strip()
+    command = (text.split() or [''])[0].split('@')[0].lower()
+    if command in ('/start', '/reset') or text == HOME:
+        sessions.reset(key)
+        return HELP, menu(None, [])
+    current = sessions.get(key)
+    if text in ROLES:
+        current = sessions.select(key, text)
+        hint = ('Попробуйте «Куда загрузить отчёт?»' if text == ROLES[0]
+                else 'Попробуйте «Как перевестись из другого вуза?»')
+        return text + '\n' + hint + '\nИли выберите тему.', menu(current, cards(text))
+    available = cards(current.role) if current else []
+    if command in ('/help', '/privacy'):
+        return (PRIVACY if command == '/privacy' else INSTRUCTIONS), menu(current, available)
+    if not current:
+        return HELP, menu(None, [])
+    if not text:
+        return 'Пожалуйста, задайте вопрос текстом.', menu(current, available)
+    by_code = {item['код']: item for item in available}
+    result = choose(current, text, db, by_code)
+    if result is not None:
+        return result, menu(current, available)
+    if text.startswith('/'):
+        return INSTRUCTIONS, menu(current, available)
+    if not current.allow(sessions.clock()):
+        return 'Много вопросов подряд. Повторите через минуту.', menu(current, available)
+    selected = next((r for r in available if r['название'] == text), None)
+    if selected:
+        # Прямой выбор темы всегда возвращает полный утверждённый текст.
+        result, code, mode = render(text, selected, 1, False, db)
+    else:
+        result, code, mode = answer(text, current.role, 1, use_llm, db)
+    if code in by_code and mode != 'уточнение':
+        current.remember(code)
+    else:
+        current.mode = 'topics'
+        current.last = ''
+    return result, menu(current, available)
