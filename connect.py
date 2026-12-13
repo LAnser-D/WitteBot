@@ -50,7 +50,7 @@ class Control:
         self.secret = ''
         self.user = ''
         self.connecting = False
-        win.title('WitteBot • Подключение Telegram')
+        win.title('WitteBot • Telegram • Вставка ключа')
         win.resizable(False, False)
         win.configure(bg='white')
         win.protocol('WM_DELETE_WINDOW', self.close)
@@ -64,6 +64,11 @@ class Control:
         self.field.pack(fill='x', pady=10, ipady=6)
         self.field.bind('<Return>', lambda e: self.start())
         self.field.focus_set()
+        self.field.bind('<Control-KeyPress>', self.shortcut)
+        self.field.bind('<Shift-Insert>', self.paste)
+        self.field.bind('<Button-3>', self.paste)
+        self.paste_button = ttk.Button(frame, text='Вставить из буфера', command=self.paste)
+        self.paste_button.pack(anchor='w', pady=(0, 10))
         tk.Label(frame, text='Ключ хранится только в памяти до закрытия окна.\n'
                  'После запуска бот отвечает на входящие личные сообщения.\n'
                  'Используйте новый учебный бот без чужой переписки.',
@@ -85,12 +90,39 @@ class Control:
         self.label.pack(anchor='w')
         win.after(250, self.tick)
 
+    def shortcut(self, event):
+        if event.keycode == 86:
+            return self.paste()
+        if event.keycode == 65:
+            self.field.selection_range(0, 'end')
+            return 'break'
+
+    def paste(self, event=None):
+        # Только по явному нажатию в окне. Не печатаем содержимое буфера.
+        if self.process or self.connecting:
+            return 'break'
+        try:
+            value = self.win.clipboard_get()
+        except tk.TclError:
+            self.label.config(text='Скопируйте токен в BotFather и нажмите кнопку снова.')
+            return 'break'
+        found = re.findall(r'(?<!\d)\d{5,16}:[\w-]{25,80}(?![\w-])', value, re.ASCII)
+        if len(found) != 1:
+            self.label.config(text='Не найден один полный ключ. Нажмите Copy в BotFather.')
+            return 'break'
+        self.field.delete(0, 'end')
+        self.field.insert(0, found[0])
+        self.field.focus_set()
+        self.label.config(text='Ключ вставлен. Нажмите «Проверить и запустить».')
+        return 'break'
+
     def start(self):
         if self.connecting or self.process:
             return
         token = self.field.get().strip() or self.secret
         self.connecting = True
         self.field.delete(0, 'end')
+        self.paste_button.configure(state='disabled')
         self.field.configure(state='disabled')
         self.start_button.config(state='disabled')
         self.label.config(text='Проверяю подключение к Telegram…')
@@ -134,6 +166,7 @@ class Control:
 
     def reset(self):
         self.process = None
+        self.paste_button.configure(state='normal')
         self.field.configure(state='normal')
         self.open_button.config(state='disabled')
         self.stop_button.config(state='disabled')
