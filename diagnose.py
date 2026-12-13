@@ -121,6 +121,32 @@ def check_buttons():
     return f'Доступно и проверено справок — {total}.'
 
 
+def check_routing():
+    from check import CASES
+    from catalog import cards, ROLES
+    from evaluation import check_queries
+    from service import answer
+    extra = check_queries(ROOT / 'extended.csv')
+    active = {row['код'] for row in cards()}
+    totals = []
+    for number in (1, 2):
+        results = [(item['expected'], item['actual'])
+                   for item in extra if item['model'] == number]
+        for audience, question, expected in CASES:
+            _, actual, _ = answer(question, ROLES[audience], number, False)
+            results.append((expected, actual))
+        bad = []
+        for i, (expected, actual) in enumerate(results, 1):
+            if expected == 'hours' and expected not in active:
+                expected = 'unknown'
+            if actual != expected:
+                bad.append(str(i))
+        if bad:
+            raise RuntimeError(f'Модель {number}. Несовпадения в сценариях ' + ', '.join(bad))
+        totals.append(f'модель {number} — {len(results)} из {len(results)}')
+    return ', '.join(totals)
+
+
 def check_ollama():
     with urlopen('http://127.0.0.1:11434/api/tags', timeout=4) as response:
         result = json.load(response)
@@ -133,7 +159,8 @@ def check_ollama():
 def inspect(online=False):
     actions = [('Среда', check_environment), ('Справочник', check_catalog),
                ('Веса и метрики', check_models), ('Запись данных', check_disk),
-               ('Локальный диалог', check_dialog), ('Все страницы меню', check_buttons)]
+               ('Локальный диалог', check_dialog), ('Все страницы меню', check_buttons),
+               ('Маршрутизация', check_routing)]
     if online:
         actions.append(('Локальная Ollama', check_ollama))
     failed = []

@@ -227,3 +227,6 @@ class Release(unittest.TestCase):
         import diagnose
         self.assertIn(str(len(catalog.cards())),diagnose.check_buttons())
 
+    def test_acceptance(self):
+        import diagnose
+        self.assertIn('модель 2 — 50 из 50',diagnose.check_routing())
