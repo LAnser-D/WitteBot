@@ -99,7 +99,8 @@ def overlaps(rows, today):
 
 
 def audit(rows, today=None):
-    today = today or date.today()
+    from catalog import active_today
+    today = today or active_today()
     rows = validate(rows)
     result = []
     for row in rows:

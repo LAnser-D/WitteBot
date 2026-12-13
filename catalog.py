@@ -38,7 +38,7 @@ def parse_date(value):
 
 
 def valid_on(row, day=None):
-    day = day or date.today()
+    day = day or active_today()
     start = parse_date(row.get('с'))
     end = parse_date(row.get('по'))
     if start and start > day:
@@ -150,6 +150,12 @@ def encode(rows):
 def snapshot(path=PATH):
     content = path.read_bytes()
     return decode(content), hashlib.sha256(content).hexdigest()
+
+
+def active_today():
+    # Справочник московского кампуса действует по московскому времени.
+    from datetime import timedelta
+    return datetime.now(timezone(timedelta(hours=3))).date()
 
 
 def cards(role=None, day=None, path=PATH):

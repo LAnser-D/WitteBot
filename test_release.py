@@ -113,3 +113,8 @@ class Release(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'CSV'):
             catalog.decode(content.encode())
 
+    def test_moscow(self):
+        from datetime import date
+        with patch('catalog.active_today', return_value=date(2027, 6, 20)):
+            self.assertNotIn('hours', {r['код'] for r in catalog.cards()})
+
